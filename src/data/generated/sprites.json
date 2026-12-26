@@ -1,0 +1,1154 @@
+{
+  "kitsune": {
+    "frameWidth": 120,
+    "frameHeight": 80,
+    "originX": 0.5,
+    "originY": 0.6,
+    "facing": "right",
+    "smooth": false,
+    "bakedShadow": true,
+    "anims": {
+      "idle": {
+        "file": "minions/kitsune/idle.png",
+        "start": 24,
+        "end": 35,
+        "fps": 10,
+        "loop": true
+      },
+      "attack": {
+        "file": "minions/kitsune/attack.png",
+        "start": 32,
+        "end": 47,
+        "fps": 17,
+        "loop": false,
+        "impact": 8
+      },
+      "death": {
+        "file": "minions/kitsune/death.png",
+        "start": 40,
+        "end": 59,
+        "fps": 14,
+        "loop": false
+      }
+    },
+    "sounds": {
+      "attack": "minions/kitsune/attack.ogg",
+      "death": "minions/kitsune/death.ogg"
+    },
+    "bounds": {
+      "x": 41,
+      "y": 15,
+      "w": 43,
+      "h": 36
+    },
+    "sheet": {
+      "w": 1440,
+      "h": 320
+    }
+  },
+  "phoenix": {
+    "frameWidth": 152,
+    "frameHeight": 104,
+    "originX": 0.5,
+    "originY": 0.7692,
+    "facing": "right",
+    "smooth": false,
+    "bakedShadow": true,
+    "anims": {
+      "idle": {
+        "file": "minions/phoenix/idle.png",
+        "start": 24,
+        "end": 35,
+        "fps": 10,
+        "loop": true
+      },
+      "attack": {
+        "file": "minions/phoenix/attack.png",
+        "start": 32,
+        "end": 47,
+        "fps": 17,
+        "loop": false,
+        "impact": 8
+      },
+      "death": {
+        "file": "minions/phoenix/death.png",
+        "start": 40,
+        "end": 59,
+        "fps": 14,
+        "loop": false
+      }
+    },
+    "sounds": {
+      "attack": "minions/phoenix/attack.ogg",
+      "death": "minions/phoenix/death.ogg"
+    },
+    "bounds": {
+      "x": 50,
+      "y": 39,
+      "w": 43,
+      "h": 44
+    },
+    "sheet": {
+      "w": 1824,
+      "h": 416
+    }
+  },
+  "unicorn": {
+    "frameWidth": 144,
+    "frameHeight": 104,
+    "originX": 0.5,
+    "originY": 0.7692,
+    "facing": "right",
+    "smooth": false,
+    "bakedShadow": true,
+    "anims": {
+      "idle": {
+        "file": "minions/unicorn/idle.png",
+        "start": 24,
+        "end": 35,
+        "fps": 10,
+        "loop": true
+      },
+      "attack": {
+        "file": "minions/unicorn/attack.png",
+        "start": 32,
+        "end": 47,
+        "fps": 17,
+        "loop": false,
+        "impact": 8
+      },
+      "death": {
+        "file": "minions/unicorn/death.png",
+        "start": 40,
+        "end": 59,
+        "fps": 14,
+        "loop": false
+      }
+    },
+    "sounds": {
+      "attack": "minions/unicorn/attack.ogg",
+      "death": "minions/unicorn/death.ogg"
+    },
+    "bounds": {
+      "x": 37,
+      "y": 42,
+      "w": 71,
+      "h": 43
+    },
+    "sheet": {
+      "w": 1728,
+      "h": 416
+    }
+  },
+  "wisp": {
+    "frameWidth": 80,
+    "frameHeight": 72,
+    "originX": 0.5,
+    "originY": 0.6667,
+    "facing": "right",
+    "smooth": false,
+    "bakedShadow": true,
+    "anims": {
+      "idle": {
+        "file": "minions/wisp/idle.png",
+        "start": 24,
+        "end": 35,
+        "fps": 10,
+        "loop": true
+      },
+      "attack": {
+        "file": "minions/wisp/attack.png",
+        "start": 32,
+        "end": 47,
+        "fps": 17,
+        "loop": false,
+        "impact": 8
+      },
+      "death": {
+        "file": "minions/wisp/death.png",
+        "start": 40,
+        "end": 59,
+        "fps": 14,
+        "loop": false
+      }
+    },
+    "sounds": {
+      "attack": "minions/wisp/attack.ogg",
+      "death": "minions/wisp/death.ogg"
+    },
+    "bounds": {
+      "x": 32,
+      "y": 15,
+      "w": 14,
+      "h": 35
+    },
+    "sheet": {
+      "w": 960,
+      "h": 288
+    }
+  },
+  "wyrm": {
+    "frameWidth": 160,
+    "frameHeight": 80,
+    "originX": 0.5,
+    "originY": 0.6,
+    "facing": "right",
+    "smooth": false,
+    "bakedShadow": true,
+    "anims": {
+      "idle": {
+        "file": "minions/wyrm/idle.png",
+        "start": 24,
+        "end": 35,
+        "fps": 10,
+        "loop": true
+      },
+      "attack": {
+        "file": "minions/wyrm/attack.png",
+        "start": 32,
+        "end": 47,
+        "fps": 17,
+        "loop": false,
+        "impact": 6
+      },
+      "death": {
+        "file": "minions/wyrm/death.png",
+        "start": 40,
+        "end": 59,
+        "fps": 14,
+        "loop": false
+      }
+    },
+    "sounds": {
+      "attack": "minions/wyrm/attack.ogg",
+      "death": "minions/wyrm/death.ogg"
+    },
+    "bounds": {
+      "x": 48,
+      "y": 20,
+      "w": 64,
+      "h": 32
+    },
+    "sheet": {
+      "w": 1920,
+      "h": 320
+    }
+  },
+  "slime": {
+    "frameWidth": 80,
+    "frameHeight": 56,
+    "originX": 0.5,
+    "originY": 0.5714,
+    "facing": "left",
+    "smooth": false,
+    "bakedShadow": true,
+    "anims": {
+      "walk": {
+        "file": "enemies/slime/walk.png",
+        "start": 12,
+        "end": 23,
+        "fps": 15,
+        "loop": true
+      },
+      "attack": {
+        "file": "enemies/slime/attack.png",
+        "start": 16,
+        "end": 31,
+        "fps": 17,
+        "loop": false,
+        "impact": 8
+      },
+      "death": {
+        "file": "enemies/slime/death.png",
+        "start": 20,
+        "end": 39,
+        "fps": 14,
+        "loop": false
+      }
+    },
+    "sounds": {
+      "attack": "enemies/slime/attack.ogg",
+      "death": "enemies/slime/death.ogg"
+    },
+    "bounds": {
+      "x": 28,
+      "y": 16,
+      "w": 24,
+      "h": 21
+    },
+    "sheet": {
+      "w": 960,
+      "h": 224
+    }
+  },
+  "dire_bat": {
+    "frameWidth": 80,
+    "frameHeight": 80,
+    "originX": 0.5,
+    "originY": 0.8,
+    "facing": "left",
+    "smooth": false,
+    "bakedShadow": true,
+    "anims": {
+      "walk": {
+        "file": "enemies/dire_bat/walk.png",
+        "start": 12,
+        "end": 23,
+        "fps": 15,
+        "loop": true
+      },
+      "attack": {
+        "file": "enemies/dire_bat/attack.png",
+        "start": 16,
+        "end": 31,
+        "fps": 17,
+        "loop": false,
+        "impact": 8
+      },
+      "death": {
+        "file": "enemies/dire_bat/death.png",
+        "start": 20,
+        "end": 39,
+        "fps": 14,
+        "loop": false
+      }
+    },
+    "sounds": {
+      "attack": "enemies/dire_bat/attack.ogg",
+      "death": "enemies/dire_bat/death.ogg"
+    },
+    "bounds": {
+      "x": 25,
+      "y": 29,
+      "w": 29,
+      "h": 38
+    },
+    "sheet": {
+      "w": 960,
+      "h": 320
+    }
+  },
+  "giant_spider": {
+    "frameWidth": 96,
+    "frameHeight": 64,
+    "originX": 0.5,
+    "originY": 0.625,
+    "facing": "left",
+    "smooth": false,
+    "bakedShadow": true,
+    "anims": {
+      "walk": {
+        "file": "enemies/giant_spider/walk.png",
+        "start": 12,
+        "end": 23,
+        "fps": 15,
+        "loop": true
+      },
+      "attack": {
+        "file": "enemies/giant_spider/attack.png",
+        "start": 16,
+        "end": 31,
+        "fps": 17,
+        "loop": false,
+        "impact": 8
+      },
+      "death": {
+        "file": "enemies/giant_spider/death.png",
+        "start": 20,
+        "end": 39,
+        "fps": 14,
+        "loop": false
+      }
+    },
+    "sounds": {
+      "attack": "enemies/giant_spider/attack.ogg",
+      "death": "enemies/giant_spider/death.ogg"
+    },
+    "bounds": {
+      "x": 31,
+      "y": 18,
+      "w": 38,
+      "h": 30
+    },
+    "sheet": {
+      "w": 1152,
+      "h": 256
+    }
+  },
+  "hellhound": {
+    "frameWidth": 152,
+    "frameHeight": 96,
+    "originX": 0.5,
+    "originY": 0.5833,
+    "facing": "left",
+    "smooth": false,
+    "bakedShadow": true,
+    "anims": {
+      "walk": {
+        "file": "enemies/hellhound/run.png",
+        "start": 10,
+        "end": 19,
+        "fps": 18,
+        "loop": true
+      },
+      "attack": {
+        "file": "enemies/hellhound/attack.png",
+        "start": 16,
+        "end": 31,
+        "fps": 17,
+        "loop": false,
+        "impact": 8
+      },
+      "death": {
+        "file": "enemies/hellhound/death.png",
+        "start": 20,
+        "end": 39,
+        "fps": 14,
+        "loop": false
+      }
+    },
+    "sounds": {
+      "attack": "enemies/hellhound/attack.ogg",
+      "death": "enemies/hellhound/death.ogg"
+    },
+    "bounds": {
+      "x": 45,
+      "y": 26,
+      "w": 54,
+      "h": 35
+    },
+    "sheet": {
+      "w": 1520,
+      "h": 384
+    }
+  },
+  "owlbear": {
+    "frameWidth": 120,
+    "frameHeight": 80,
+    "originX": 0.5,
+    "originY": 0.6,
+    "facing": "left",
+    "smooth": false,
+    "bakedShadow": true,
+    "anims": {
+      "walk": {
+        "file": "enemies/owlbear/walk.png",
+        "start": 12,
+        "end": 23,
+        "fps": 15,
+        "loop": true
+      },
+      "attack": {
+        "file": "enemies/owlbear/attack.png",
+        "start": 16,
+        "end": 31,
+        "fps": 17,
+        "loop": false,
+        "impact": 6
+      },
+      "death": {
+        "file": "enemies/owlbear/death.png",
+        "start": 20,
+        "end": 39,
+        "fps": 14,
+        "loop": false
+      }
+    },
+    "sounds": {
+      "attack": "enemies/owlbear/attack.ogg",
+      "death": "enemies/owlbear/death.ogg"
+    },
+    "bounds": {
+      "x": 31,
+      "y": 14,
+      "w": 49,
+      "h": 41
+    },
+    "sheet": {
+      "w": 1440,
+      "h": 320
+    }
+  },
+  "basilisk": {
+    "frameWidth": 128,
+    "frameHeight": 72,
+    "originX": 0.5,
+    "originY": 0.5556,
+    "facing": "left",
+    "smooth": false,
+    "bakedShadow": true,
+    "anims": {
+      "walk": {
+        "file": "enemies/basilisk/walk.png",
+        "start": 12,
+        "end": 23,
+        "fps": 15,
+        "loop": true
+      },
+      "attack": {
+        "file": "enemies/basilisk/attack.png",
+        "start": 16,
+        "end": 31,
+        "fps": 17,
+        "loop": false,
+        "impact": 6
+      },
+      "death": {
+        "file": "enemies/basilisk/death.png",
+        "start": 20,
+        "end": 39,
+        "fps": 14,
+        "loop": false
+      }
+    },
+    "sounds": {
+      "attack": "enemies/basilisk/attack.ogg",
+      "death": "enemies/basilisk/death.ogg"
+    },
+    "bounds": {
+      "x": 32,
+      "y": 18,
+      "w": 66,
+      "h": 26
+    },
+    "sheet": {
+      "w": 1536,
+      "h": 288
+    }
+  },
+  "griffin": {
+    "frameWidth": 128,
+    "frameHeight": 112,
+    "originX": 0.5,
+    "originY": 0.7143,
+    "facing": "left",
+    "smooth": false,
+    "bakedShadow": true,
+    "anims": {
+      "walk": {
+        "file": "enemies/griffin/walk.png",
+        "start": 12,
+        "end": 23,
+        "fps": 15,
+        "loop": true
+      },
+      "attack": {
+        "file": "enemies/griffin/attack.png",
+        "start": 16,
+        "end": 31,
+        "fps": 17,
+        "loop": false,
+        "impact": 8
+      },
+      "death": {
+        "file": "enemies/griffin/death.png",
+        "start": 20,
+        "end": 39,
+        "fps": 14,
+        "loop": false
+      }
+    },
+    "sounds": {
+      "attack": "enemies/griffin/attack.ogg",
+      "death": "enemies/griffin/death.ogg"
+    },
+    "bounds": {
+      "x": 36,
+      "y": 47,
+      "w": 57,
+      "h": 39
+    },
+    "sheet": {
+      "w": 1536,
+      "h": 448
+    }
+  },
+  "golem": {
+    "frameWidth": 288,
+    "frameHeight": 301,
+    "originX": 0.5174,
+    "originY": 0.9003,
+    "facing": "left",
+    "smooth": true,
+    "bakedShadow": false,
+    "anims": {
+      "idle": {
+        "file": "minions/golem/idle.png",
+        "start": 0,
+        "end": 20,
+        "fps": 5,
+        "loop": true
+      },
+      "attack": {
+        "file": "minions/golem/attack.png",
+        "start": 0,
+        "end": 27,
+        "fps": 15,
+        "loop": false,
+        "impact": 12
+      },
+      "death": {
+        "file": "minions/golem/death.png",
+        "start": 0,
+        "end": 23,
+        "fps": 15,
+        "loop": false
+      }
+    },
+    "bounds": {
+      "x": 46,
+      "y": 51,
+      "w": 204,
+      "h": 221
+    },
+    "sheet": {
+      "w": 2304,
+      "h": 903
+    }
+  },
+  "goblin": {
+    "frameWidth": 298,
+    "frameHeight": 291,
+    "originX": 0.4966,
+    "originY": 0.8797,
+    "facing": "left",
+    "smooth": true,
+    "bakedShadow": false,
+    "anims": {
+      "idle": {
+        "file": "minions/goblin/idle.png",
+        "start": 0,
+        "end": 20,
+        "fps": 5,
+        "loop": true
+      },
+      "attack": {
+        "file": "minions/goblin/attack.png",
+        "start": 0,
+        "end": 25,
+        "fps": 16,
+        "loop": false,
+        "impact": 13
+      },
+      "death": {
+        "file": "minions/goblin/death.png",
+        "start": 0,
+        "end": 18,
+        "fps": 14,
+        "loop": false
+      }
+    },
+    "bounds": {
+      "x": 64,
+      "y": 92,
+      "w": 173,
+      "h": 165
+    },
+    "sheet": {
+      "w": 2384,
+      "h": 873
+    }
+  },
+  "mushroom": {
+    "frameWidth": 221,
+    "frameHeight": 156,
+    "originX": 0.4615,
+    "originY": 0.9167,
+    "facing": "left",
+    "smooth": true,
+    "bakedShadow": false,
+    "anims": {
+      "walk": {
+        "file": "enemies/mushroom/walk.png",
+        "start": 0,
+        "end": 11,
+        "fps": 12,
+        "loop": true
+      },
+      "attack": {
+        "file": "enemies/mushroom/attack.png",
+        "start": 0,
+        "end": 18,
+        "fps": 16,
+        "loop": false,
+        "impact": 9
+      },
+      "death": {
+        "file": "enemies/mushroom/death.png",
+        "start": 0,
+        "end": 16,
+        "fps": 16,
+        "loop": false
+      }
+    },
+    "bounds": {
+      "x": 46,
+      "y": 9,
+      "w": 129,
+      "h": 141
+    },
+    "sheet": {
+      "w": 1768,
+      "h": 312
+    }
+  },
+  "leaf_slime": {
+    "frameWidth": 178,
+    "frameHeight": 164,
+    "originX": 0.5843,
+    "originY": 0.9329,
+    "facing": "left",
+    "smooth": true,
+    "bakedShadow": false,
+    "anims": {
+      "walk": {
+        "file": "enemies/leaf_slime/walk.png",
+        "start": 0,
+        "end": 11,
+        "fps": 12,
+        "loop": true
+      },
+      "attack": {
+        "file": "enemies/leaf_slime/attack.png",
+        "start": 0,
+        "end": 20,
+        "fps": 16,
+        "loop": false,
+        "impact": 10
+      },
+      "death": {
+        "file": "enemies/leaf_slime/death.png",
+        "start": 0,
+        "end": 20,
+        "fps": 14,
+        "loop": false
+      }
+    },
+    "bounds": {
+      "x": 52,
+      "y": 63,
+      "w": 111,
+      "h": 94
+    },
+    "sheet": {
+      "w": 1424,
+      "h": 328
+    }
+  },
+  "dragon_ember": {
+    "frameWidth": 112,
+    "frameHeight": 112,
+    "originX": 0.5,
+    "originY": 0.5,
+    "facing": "right",
+    "smooth": false,
+    "bakedShadow": false,
+    "anims": {
+      "idle": {
+        "file": "minions/dragons/ember.png",
+        "start": 20,
+        "end": 25,
+        "fps": 9,
+        "loop": true
+      },
+      "attack": {
+        "file": "minions/dragons/ember.png",
+        "start": 26,
+        "end": 29,
+        "fps": 8,
+        "loop": false,
+        "impact": 2
+      }
+    },
+    "bounds": {
+      "x": 15,
+      "y": 19,
+      "w": 77,
+      "h": 69
+    },
+    "sheet": {
+      "w": 1120,
+      "h": 448
+    }
+  },
+  "dragon_frost": {
+    "frameWidth": 112,
+    "frameHeight": 112,
+    "originX": 0.5,
+    "originY": 0.5,
+    "facing": "right",
+    "smooth": false,
+    "bakedShadow": false,
+    "anims": {
+      "idle": {
+        "file": "minions/dragons/frost.png",
+        "start": 20,
+        "end": 25,
+        "fps": 9,
+        "loop": true
+      },
+      "attack": {
+        "file": "minions/dragons/frost.png",
+        "start": 26,
+        "end": 29,
+        "fps": 8,
+        "loop": false,
+        "impact": 2
+      }
+    },
+    "bounds": {
+      "x": 16,
+      "y": 17,
+      "w": 76,
+      "h": 75
+    },
+    "sheet": {
+      "w": 1120,
+      "h": 448
+    }
+  },
+  "dragon_thorn": {
+    "frameWidth": 112,
+    "frameHeight": 112,
+    "originX": 0.5,
+    "originY": 0.5,
+    "facing": "right",
+    "smooth": false,
+    "bakedShadow": false,
+    "anims": {
+      "idle": {
+        "file": "minions/dragons/thorn.png",
+        "start": 20,
+        "end": 25,
+        "fps": 9,
+        "loop": true
+      },
+      "attack": {
+        "file": "minions/dragons/thorn.png",
+        "start": 26,
+        "end": 29,
+        "fps": 8,
+        "loop": false,
+        "impact": 2
+      }
+    },
+    "bounds": {
+      "x": 18,
+      "y": 24,
+      "w": 73,
+      "h": 54
+    },
+    "sheet": {
+      "w": 1120,
+      "h": 448
+    }
+  },
+  "dragon_umbra": {
+    "frameWidth": 112,
+    "frameHeight": 112,
+    "originX": 0.5,
+    "originY": 0.5,
+    "facing": "right",
+    "smooth": false,
+    "bakedShadow": false,
+    "anims": {
+      "idle": {
+        "file": "minions/dragons/umbra.png",
+        "start": 20,
+        "end": 25,
+        "fps": 9,
+        "loop": true
+      },
+      "attack": {
+        "file": "minions/dragons/umbra.png",
+        "start": 26,
+        "end": 29,
+        "fps": 8,
+        "loop": false,
+        "impact": 2
+      }
+    },
+    "bounds": {
+      "x": 9,
+      "y": 18,
+      "w": 85,
+      "h": 74
+    },
+    "sheet": {
+      "w": 1120,
+      "h": 448
+    }
+  },
+  "dragon_aurum": {
+    "frameWidth": 112,
+    "frameHeight": 112,
+    "originX": 0.5,
+    "originY": 0.5,
+    "facing": "right",
+    "smooth": false,
+    "bakedShadow": false,
+    "anims": {
+      "idle": {
+        "file": "minions/dragons/aurum.png",
+        "start": 20,
+        "end": 25,
+        "fps": 9,
+        "loop": true
+      },
+      "attack": {
+        "file": "minions/dragons/aurum.png",
+        "start": 26,
+        "end": 29,
+        "fps": 8,
+        "loop": false,
+        "impact": 2
+      }
+    },
+    "bounds": {
+      "x": 14,
+      "y": 16,
+      "w": 79,
+      "h": 76
+    },
+    "sheet": {
+      "w": 1120,
+      "h": 448
+    }
+  },
+  "dragon_storm": {
+    "frameWidth": 112,
+    "frameHeight": 112,
+    "originX": 0.5,
+    "originY": 0.5,
+    "facing": "right",
+    "smooth": false,
+    "bakedShadow": false,
+    "anims": {
+      "idle": {
+        "file": "minions/dragons/storm.png",
+        "start": 20,
+        "end": 25,
+        "fps": 9,
+        "loop": true
+      },
+      "attack": {
+        "file": "minions/dragons/storm.png",
+        "start": 26,
+        "end": 29,
+        "fps": 8,
+        "loop": false,
+        "impact": 2
+      }
+    },
+    "bounds": {
+      "x": 4,
+      "y": 29,
+      "w": 90,
+      "h": 47
+    },
+    "sheet": {
+      "w": 1120,
+      "h": 448
+    }
+  },
+  "jelly_aether": {
+    "frameWidth": 176,
+    "frameHeight": 184,
+    "originX": 0.5,
+    "originY": 0.88,
+    "facing": "left",
+    "smooth": false,
+    "bakedShadow": false,
+    "anims": {
+      "walk": {
+        "file": "enemies/jelly_aether/swim.png",
+        "start": 0,
+        "end": 7,
+        "fps": 10,
+        "loop": true
+      },
+      "attack": {
+        "file": "enemies/jelly_aether/sting.png",
+        "start": 0,
+        "end": 7,
+        "fps": 10,
+        "loop": false,
+        "impact": 4
+      },
+      "shockwave": {
+        "file": "enemies/jelly_aether/shockwave.png",
+        "start": 0,
+        "end": 7,
+        "fps": 10,
+        "loop": false
+      },
+      "death": {
+        "file": "enemies/jelly_aether/death.png",
+        "start": 0,
+        "end": 7,
+        "fps": 8,
+        "loop": false
+      }
+    },
+    "bounds": {
+      "x": 40,
+      "y": 25,
+      "w": 97,
+      "h": 132
+    },
+    "sheet": {
+      "w": 1408,
+      "h": 184
+    }
+  },
+  "jelly_ember": {
+    "frameWidth": 176,
+    "frameHeight": 184,
+    "originX": 0.5,
+    "originY": 0.88,
+    "facing": "left",
+    "smooth": false,
+    "bakedShadow": false,
+    "anims": {
+      "walk": {
+        "file": "enemies/jelly_ember/swim.png",
+        "start": 0,
+        "end": 7,
+        "fps": 10,
+        "loop": true
+      },
+      "attack": {
+        "file": "enemies/jelly_ember/sting.png",
+        "start": 0,
+        "end": 7,
+        "fps": 10,
+        "loop": false,
+        "impact": 4
+      },
+      "shockwave": {
+        "file": "enemies/jelly_ember/shockwave.png",
+        "start": 0,
+        "end": 7,
+        "fps": 10,
+        "loop": false
+      },
+      "death": {
+        "file": "enemies/jelly_ember/death.png",
+        "start": 0,
+        "end": 7,
+        "fps": 8,
+        "loop": false
+      }
+    },
+    "bounds": {
+      "x": 40,
+      "y": 25,
+      "w": 97,
+      "h": 132
+    },
+    "sheet": {
+      "w": 1408,
+      "h": 184
+    }
+  },
+  "jelly_toxic": {
+    "frameWidth": 176,
+    "frameHeight": 184,
+    "originX": 0.5,
+    "originY": 0.88,
+    "facing": "left",
+    "smooth": false,
+    "bakedShadow": false,
+    "anims": {
+      "walk": {
+        "file": "enemies/jelly_toxic/swim.png",
+        "start": 0,
+        "end": 7,
+        "fps": 10,
+        "loop": true
+      },
+      "attack": {
+        "file": "enemies/jelly_toxic/sting.png",
+        "start": 0,
+        "end": 7,
+        "fps": 10,
+        "loop": false,
+        "impact": 4
+      },
+      "shockwave": {
+        "file": "enemies/jelly_toxic/shockwave.png",
+        "start": 0,
+        "end": 7,
+        "fps": 10,
+        "loop": false
+      },
+      "death": {
+        "file": "enemies/jelly_toxic/death.png",
+        "start": 0,
+        "end": 7,
+        "fps": 8,
+        "loop": false
+      }
+    },
+    "bounds": {
+      "x": 40,
+      "y": 25,
+      "w": 97,
+      "h": 132
+    },
+    "sheet": {
+      "w": 1408,
+      "h": 184
+    }
+  },
+  "jelly_void": {
+    "frameWidth": 176,
+    "frameHeight": 184,
+    "originX": 0.5,
+    "originY": 0.88,
+    "facing": "left",
+    "smooth": false,
+    "bakedShadow": false,
+    "anims": {
+      "walk": {
+        "file": "enemies/jelly_void/swim.png",
+        "start": 0,
+        "end": 7,
+        "fps": 10,
+        "loop": true
+      },
+      "attack": {
+        "file": "enemies/jelly_void/sting.png",
+        "start": 0,
+        "end": 7,
+        "fps": 10,
+        "loop": false,
+        "impact": 4
+      },
+      "shockwave": {
+        "file": "enemies/jelly_void/shockwave.png",
+        "start": 0,
+        "end": 7,
+        "fps": 10,
+        "loop": false
+      },
+      "death": {
+        "file": "enemies/jelly_void/death.png",
+        "start": 0,
+        "end": 7,
+        "fps": 8,
+        "loop": false
+      }
+    },
+    "bounds": {
+      "x": 40,
+      "y": 25,
+      "w": 97,
+      "h": 132
+    },
+    "sheet": {
+      "w": 1408,
+      "h": 184
+    }
+  }
+}

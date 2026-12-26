@@ -1,0 +1,63 @@
+{
+ "note": "9-slice margins per piece in px of the exported file (the transparent padding on interactive pieces is counted in). Pieces marked fixed size are drawn at their size; scale them uniformly.",
+ "pieces": {
+  "btn_menu": {
+   "stretch": "horizontal only",
+   "margins_1x": [
+    50,
+    0,
+    50,
+    0
+   ],
+   "margins_2x": [
+    100,
+    0,
+    100,
+    0
+   ],
+   "min_size_2x": [
+    200,
+    0
+   ],
+   "order": "left, top, right, bottom (px of the exported file, padding included)"
+  },
+  "plate_long": {
+   "stretch": "horizontal only",
+   "margins_1x": [
+    44,
+    0,
+    44,
+    0
+   ],
+   "margins_2x": [
+    88,
+    0,
+    88,
+    0
+   ],
+   "min_size_2x": [
+    176,
+    0
+   ],
+   "order": "left, top, right, bottom (px of the exported file, padding included)"
+  },
+  "toggle_on": {
+   "stretch": "fixed size (scale uniformly; do not 9-slice)"
+  },
+  "toggle_off": {
+   "stretch": "fixed size (scale uniformly; do not 9-slice)"
+  },
+  "checkbox_on": {
+   "stretch": "fixed size (scale uniformly; do not 9-slice)"
+  },
+  "checkbox_off": {
+   "stretch": "fixed size (scale uniformly; do not 9-slice)"
+  },
+  "btn_close": {
+   "stretch": "fixed size (scale uniformly; do not 9-slice)"
+  },
+  "slot_ornate": {
+   "stretch": "fixed size (scale uniformly; do not 9-slice)"
+  }
+ }
+}

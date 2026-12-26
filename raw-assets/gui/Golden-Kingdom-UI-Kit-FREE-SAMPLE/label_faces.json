@@ -1,0 +1,17 @@
+{
+ "btn_menu": {
+  "face_1x": [
+   47,
+   16,
+   177,
+   54
+  ],
+  "face_2x": [
+   94,
+   33,
+   354,
+   108
+  ],
+  "note": "text rectangle (left, top, right, bottom) in px of the exported file; for stretched pieces keep the right/bottom distance to the far edge"
+ }
+}

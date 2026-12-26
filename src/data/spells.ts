@@ -1,0 +1,32 @@
+import type { SpellDef, SpellId, TalentId } from '../core/types';
+
+export const SPELLS: Record<SpellId, SpellDef> = {
+  meteor: { id: 'meteor', cost: 75, cooldown: 32, targeted: true, radius: 1.5, power: 260, element: 'fire' },
+  /** `power` heals this fraction of every unit's health; the barrier regains a flat 10. */
+  blessing: { id: 'blessing', cost: 60, cooldown: 45, targeted: false, power: 0.5, element: 'light' },
+  blizzard: { id: 'blizzard', cost: 100, cooldown: 55, targeted: false, power: 70, element: 'frost' },
+};
+export const SPELL_ORDER = Object.keys(SPELLS) as SpellId[];
+export const BLIZZARD_FREEZE = 3;
+export const BLESSING_BARRIER = 10;
+
+export interface TalentDef {
+  id: TalentId;
+  max: number;
+  /** Bonus per level. */
+  step: number;
+  /** Crystals per level, indexed by current level. */
+  cost: number[];
+}
+
+export const TALENTS: Record<TalentId, TalentDef> = {
+  startMana: { id: 'startMana', max: 4, step: 25, cost: [30, 45, 65, 90] },
+  manaRegen: { id: 'manaRegen', max: 5, step: 0.08, cost: [35, 50, 70, 95, 125] },
+  barrier: { id: 'barrier', max: 4, step: 15, cost: [25, 40, 60, 85] },
+  spellPower: { id: 'spellPower', max: 4, step: 0.2, cost: [30, 45, 65, 90] },
+};
+export const TALENT_ORDER = Object.keys(TALENTS) as TalentId[];
+
+export const BASE_BARRIER = 100;
+/** Mana per second before talents. */
+export const BASE_REGEN = 5;

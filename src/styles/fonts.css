@@ -1,0 +1,41 @@
+/* Grenze Gotisch: titles and large names. Philosopher: everything else.
+   Philosopher has a small x-height, so it is enlarged to stay readable at UI sizes. */
+@font-face {
+  font-family: 'Grenze Gotisch';
+  src: url('/fonts/grenze-gotisch.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Philosopher';
+  src: url('/fonts/philosopher-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 110%;
+}
+@font-face {
+  font-family: 'Philosopher';
+  src: url('/fonts/philosopher-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  size-adjust: 110%;
+}
+@font-face {
+  font-family: 'Philosopher';
+  src: url('/fonts/philosopher-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 110%;
+}
+@font-face {
+  font-family: 'Philosopher';
+  src: url('/fonts/philosopher-bold-italic.woff2') format('woff2');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+  size-adjust: 110%;
+}
