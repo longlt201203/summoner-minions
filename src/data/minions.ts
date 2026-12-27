@@ -56,10 +56,10 @@ export const MINIONS: Record<MinionId, MinionDef> = {
     visual: { sprite: 'dragon_thorn', scale: 1.4, hover: 40 },
   },
   wyrm: {
-    id: 'wyrm', role: 'control', element: 'frost', traits: ['guardian'],
+    id: 'wyrm', role: 'control', element: 'water', traits: ['guardian'],
     cost: 150, cooldown: 12, hp: 420, armor: 0.1,
     attack: {
-      kind: 'wave', element: 'frost', power: 26, interval: 4.2, windup: 0.45, range: 3, lanes: 'near', hitsAir: false,
+      kind: 'wave', element: 'water', power: 26, interval: 4.2, windup: 0.45, range: 3, lanes: 'near', hitsAir: false,
       knockback: 0.9, status: [{ id: 'chill', duration: 2.5, power: 0.35 }],
     },
     visual: { sprite: 'wyrm', scale: 1.6 },
@@ -75,7 +75,7 @@ export const MINIONS: Record<MinionId, MinionDef> = {
     cost: 175, cooldown: 11, hp: 250, armor: 0,
     attack: {
       kind: 'breath', element: 'frost', power: 26, interval: 2.8, windup: 0.4, range: 1.9, lanes: 'near', hitsAir: true,
-      status: [{ id: 'freeze', duration: 1.1 }, { id: 'chill', duration: 3.5, power: 0.4 }],
+      status: [{ id: 'freeze', duration: 2.5 }, { id: 'chill', duration: 3.5, power: 0.4 }],
     },
     visual: { sprite: 'dragon_frost', scale: 1.3, hover: 40 },
   },

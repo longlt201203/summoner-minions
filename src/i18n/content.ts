@@ -9,11 +9,11 @@ export const HERO = 'Nguyệt An';
 export const SPEAKER_TEXT: Record<Speaker, string> = { hero: HERO, cat: 'Mun', bong: 'Bống' };
 
 export const ELEMENT_TEXT: Record<ElementId, string> = {
-  fire: 'Hỏa', frost: 'Băng', nature: 'Mộc', storm: 'Lôi', light: 'Quang', shadow: 'Ám',
+  fire: 'Hỏa', water: 'Thủy', frost: 'Băng', nature: 'Mộc', storm: 'Lôi', light: 'Quang', shadow: 'Ám',
 };
 
 /** The numbers must match `INFUSIONS` in `data/elements.ts`. */
-export const INFUSION_TEXT: Record<ElementId, string> = {
+export const INFUSION_TEXT: Partial<Record<ElementId, string>> = {
   fire: 'Cứ hai đòn lại gây thiêu đốt một lần.',
   frost: 'Mang sẵn khiên Băng bằng 30% máu.',
   nature: 'Tự hồi 1,2% máu mỗi giây.',
@@ -157,12 +157,16 @@ export const REACTION_TEXT: Record<ReactionId, { name: string; effect: string }>
   conduct: { name: 'Dẫn Lôi', effect: 'Sét nảy sang 3 kẻ địch gần đó.' },
   eclipse: { name: 'Nhật Thực', effect: 'Gây thêm sát thương theo máu tối đa.' },
   refraction: { name: 'Khúc Xạ', effect: 'Hoàn lại 5 ma lực.' },
+  vaporize: { name: 'Bốc Hơi', effect: 'Đòn kích hoạt gây thêm 80% sát thương.' },
+  deepfreeze: { name: 'Đông Cứng', effect: 'Đóng băng mục tiêu 1,6 giây.' },
+  electrocharge: { name: 'Điện Thủy', effect: 'Choáng nửa giây và phóng sét sang 2 kẻ địch gần đó.' },
+  overgrowth: { name: 'Rễ Nước', effect: 'Trói chân mục tiêu 1,5 giây và gây thêm 30% sát thương.' },
 };
 
 export const SPELL_TEXT: Record<SpellId, { name: string; effect: string }> = {
-  meteor: { name: 'Sao Băng', effect: 'Gọi sao băng xuống vùng đã chọn, gây sát thương Hỏa lớn và thiêu đốt.' },
+  meteor: { name: 'Sao Băng', effect: 'Gọi sao băng xuống vùng đã chọn, gây sát thương chuẩn rất lớn, bỏ qua nguyên tố và giáp.' },
   blessing: { name: 'Nguyệt Ân', effect: 'Hồi nửa máu và thanh tẩy mọi linh thú, vá lại một phần kết giới.' },
-  blizzard: { name: 'Đêm Đông', effect: 'Đóng băng toàn bộ kẻ địch trong 3 giây.' },
+  blizzard: { name: 'Đêm Đông', effect: 'Đóng băng toàn bộ kẻ địch trong 3 giây và gây sát thương chuẩn rất lớn, bỏ qua nguyên tố và giáp.' },
 };
 
 export const TALENT_TEXT: Record<TalentId, { name: string; effect: (level: number) => string }> = {

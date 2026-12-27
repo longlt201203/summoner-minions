@@ -13,6 +13,7 @@ import crystal from '~icons/game-icons/crystal-shine';
 import darkSquad from '~icons/game-icons/dark-squad';
 import dragonHead from '~icons/game-icons/dragon-head';
 import eclipse from '~icons/game-icons/evil-moon';
+import drop from '~icons/game-icons/drop';
 import exit from '~icons/game-icons/exit-door';
 import fallingStar from '~icons/game-icons/meteor-impact';
 import fastForward from '~icons/game-icons/fast-forward-button';
@@ -53,7 +54,7 @@ import yinYang from '~icons/game-icons/yin-yang';
 import type { ElementId, MutationId, RoleId, SpellId, TalentId, TraitId } from '../core/types';
 
 const ICONS = {
-  anvil, aura, back, bomb, book, broadsword, cancel, castle, check, checkedShield, cog, crossedSwords, crystal, darkSquad, dragonHead, eclipse, exit,
+  anvil, aura, back, bomb, book, broadsword, cancel, castle, check, checkedShield, cog, crossedSwords, crystal, darkSquad, dragonHead, drop, eclipse, exit,
   fallingStar, fangs, fastForward, flame, heart, heartPlus, hornedHelm, hourglass, infinity, leaf, lightning, magicShield, map, moon, padlock, pause, play,
   retry, scroll, shield, skull, snow, spectre, sprint, star, swirl, sun, talk, target, trophy, upgrade, wave, wing, wolf, yinYang,
 };
@@ -62,7 +63,7 @@ export type IconName = keyof typeof ICONS;
 export const iconSvg = (name: IconName): string => ICONS[name];
 
 export const ELEMENT_ICON: Record<ElementId, IconName> = {
-  fire: 'flame', frost: 'snow', nature: 'leaf', storm: 'lightning', light: 'sun', shadow: 'eclipse',
+  fire: 'flame', water: 'drop', frost: 'snow', nature: 'leaf', storm: 'lightning', light: 'sun', shadow: 'eclipse',
 };
 export const MUTATION_ICON: Record<MutationId, IconName> = {
   swift: 'sprint', steadfast: 'anvil', vampiric: 'fangs', volatile: 'bomb', evasive: 'spectre', commander: 'hornedHelm',

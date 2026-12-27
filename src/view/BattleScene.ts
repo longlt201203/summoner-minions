@@ -15,7 +15,7 @@ import { ELEMENT_TEXT, ENEMY_TEXT, MUTATION_TEXT, REACTION_TEXT } from '../i18n/
 import type { Expression } from '../i18n/dialogues';
 import { T } from '../i18n/ui';
 import type { BattleSim } from '../sim/BattleSim';
-import type { Enemy, Projectile, Unit } from '../sim/model';
+import type { Enemy, HitTone, Projectile, Unit } from '../sim/model';
 import { hud, markEnemySeen, save, showBanner, showToast } from '../state/store';
 import { addMotes } from './ambience';
 import { ActorView } from './ActorView';
@@ -31,6 +31,11 @@ const BARRIER_X = BOARD_X - 10;
 const VOICE_GAP_MS = 130;
 /** Stage pixels around an enemy's body that count as tapping it. */
 const ENEMY_TAP_RADIUS = 62;
+
+/** Color and size of the damage number over an enemy. */
+const HIT_NUMBER: Record<HitTone, [string, number]> = {
+  normal: ['#ffffff', 18], weak: ['#ffe08a', 23], resist: ['#aab0cc', 14], dot: ['#ffffff', 13], true: ['#ffc4f0', 23],
+};
 
 export interface BattleSceneData {
   sim: BattleSim;
@@ -354,13 +359,14 @@ export class BattleScene extends Phaser.Scene {
     events.on('enemyHit', ({ enemy, amount, element, tone }) => {
       const x = toStageX(enemy.x);
       const y = toBodyY(enemy.row);
-      if (tone === 'dot') {
+      if (tone === 'dot' && element) {
         fx.number(x, y - 6, amount, ELEMENTS[element].css, 13);
         return;
       }
       this.enemyViews.get(enemy.id)?.flash(this.time.now);
-      fx.burst(element, x, y, 5);
-      fx.number(x, y - 14, amount, tone === 'resist' ? '#aab0cc' : tone === 'weak' ? '#ffe08a' : '#ffffff', tone === 'weak' ? 23 : tone === 'resist' ? 14 : 18);
+      fx.burst(element ?? 'light', x, y, 5);
+      const [color, size] = HIT_NUMBER[tone];
+      fx.number(x, y - 14, amount, color, size);
       playSfx('hit', 70);
     });
     events.on('enemyHeal', ({ enemy, amount }) =>
@@ -444,8 +450,8 @@ export class BattleScene extends Phaser.Scene {
       playElement(element);
     });
     events.on('tidal', ({ unit }) => {
-      fx.tidalWave(toStageX(unit.x), unit.row, unit.attack.range, ELEMENTS.frost.color);
-      playElement('frost');
+      fx.tidalWave(toStageX(unit.x), unit.row, unit.attack.range, unit.attack.element);
+      playElement(unit.attack.element);
     });
     events.on('impact', ({ x, row, radius, element }) => {
       const sx = toStageX(x);
@@ -558,10 +564,9 @@ export class BattleScene extends Phaser.Scene {
     actor.setWard(enemy.ward);
   }
 
-  /** Element the player is about to attack with: the spell or card in hand, or the inspected minion. */
+  /** Element the player is about to attack with: the card in hand or the inspected minion. Spells have none. */
   private aimedElement(): ElementId | null {
-    const spell = hud.selectedSpell.value;
-    if (spell) return SPELLS[spell].element;
+    if (hud.selectedSpell.value) return null;
     const card = hud.selectedCard.value;
     const attack = card ? MINIONS[card].attack : this.sim.units.get(this.selectedUnitId)?.attack;
     return !attack || attack.kind === 'mana' ? null : attack.element;

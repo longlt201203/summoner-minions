@@ -2,7 +2,7 @@ import { signal } from '@preact/signals';
 import { playSfx } from '../audio/sfx';
 import { MAX_LOADOUT } from '../core/constants';
 import type { ElementId, Foe, MinionId } from '../core/types';
-import { counterOf } from '../data/elements';
+import { countersOf } from '../data/elements';
 import { foeKey, foesIn, getLevel, LEVELS } from '../data/levels';
 import { MISSION_REWARD, missionKey } from '../data/missions';
 import { MINIONS, MINION_ORDER } from '../data/minions';
@@ -20,7 +20,7 @@ const focused = signal<MinionId>('wisp');
 function goodAgainst(foes: Foe[]): ElementId[] {
   const votes = new Map<ElementId, number>();
   for (const { element } of foes) {
-    if (element) votes.set(counterOf(element), (votes.get(counterOf(element)) ?? 0) + 1);
+    for (const counter of element ? countersOf(element) : []) votes.set(counter, (votes.get(counter) ?? 0) + 1);
   }
   return [...votes].sort((a, b) => b[1] - a[1]).map(([element]) => element);
 }

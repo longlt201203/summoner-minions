@@ -223,13 +223,14 @@ export class BattleSim {
     this.events.emit('spell', { spell: id, x, row });
     const power = def.power * this.spellPower;
     if (id === 'meteor') {
-      this.splash(x, row, def.radius ?? 1, power, def.element, [{ id: 'burn', duration: 4, power: 14 }]);
+      for (const enemy of [...this.enemies.values()]) {
+        if (Math.hypot(enemy.x - x, enemy.row - row) <= (def.radius ?? 1)) this.damageEnemy(enemy, power, null, null, 'true');
+      }
     } else if (id === 'blizzard') {
       for (const enemy of [...this.enemies.values()]) {
-        this.hitEnemy(enemy, power, def.element, null, [
-          { id: 'freeze', duration: BLIZZARD_FREEZE },
-          { id: 'chill', duration: BLIZZARD_FREEZE + 3, power: 0.35 },
-        ]);
+        this.afflict(enemy, { id: 'freeze', duration: BLIZZARD_FREEZE });
+        this.afflict(enemy, { id: 'chill', duration: BLIZZARD_FREEZE + 3, power: 0.35 });
+        this.damageEnemy(enemy, power, null, null, 'true');
       }
     } else {
       for (const unit of this.units.values()) {
@@ -327,7 +328,7 @@ export class BattleSim {
   ): void {
     const def = ENEMIES[id];
     const element = infusion ?? def.element ?? null;
-    const perk: InfusionDef = infusion ? INFUSIONS[infusion] : {};
+    const perk: InfusionDef = (infusion && INFUSIONS[infusion]) ?? {};
     const ward = Math.max(def.ward ?? 0, perk.ward ?? 0);
     const scale = this.level.endless ? endlessHpScale(this.waveIndex) : this.level.hpScale;
     const maxHp = Math.round(def.hp * scale * (mutation ? MUTANT_HEALTH : 1));
@@ -590,7 +591,7 @@ export class BattleSim {
     enemy: Enemy, power: number, element: ElementId, source: Unit | null, status: StatusApplication[] = [], reactive = true,
   ): void {
     if (enemy.dead) return;
-    // Only minion attacks can be slipped: spells and reactions always connect, and a shield leaves no need to dodge.
+    // Reaction damage always connects, and a shield leaves no need to dodge.
     const { dodgeEvery } = mutationOf(enemy);
     if (dodgeEvery && source && reactive && !enemy.ward && ++enemy.aimedAt % dodgeEvery === 0) {
       this.events.emit('dodged', { enemy });
@@ -630,6 +631,7 @@ export class BattleSim {
     const { x, row } = enemy;
     this.events.emit('reaction', { x, row, reaction: reaction.id });
     if (reaction.stun) this.afflict(enemy, { id: 'stun', duration: reaction.stun });
+    if (reaction.freeze) this.afflict(enemy, { id: 'freeze', duration: reaction.freeze });
     if (reaction.root) this.afflict(enemy, { id: 'root', duration: reaction.root });
     if (reaction.sunder) this.afflict(enemy, { id: 'sunder', ...reaction.sunder });
     if (reaction.knockback) this.push(enemy, reaction.knockback);
@@ -657,7 +659,8 @@ export class BattleSim {
     }
   }
 
-  private damageEnemy(enemy: Enemy, amount: number, element: ElementId, source: Unit | null, tone: HitTone): void {
+  private damageEnemy(enemy: Enemy, amount: number, element: ElementId | null, source: Unit | null, tone: HitTone): void {
+    if (enemy.dead) return;
     // Whatever is left over when a shield breaks is lost.
     const pool = enemy.ward ?? enemy;
     const dealt = Math.min(pool.hp, amount);
@@ -971,7 +974,7 @@ export class BattleSim {
 }
 
 /** The perk an infused enemy carries. A natural element grants none. */
-const infusionOf = (enemy: Enemy): InfusionDef | null => (enemy.infused && enemy.element ? INFUSIONS[enemy.element] : null);
+const infusionOf = (enemy: Enemy): InfusionDef | null => (enemy.infused && enemy.element ? INFUSIONS[enemy.element] ?? null : null);
 
 const UNCHANGED: Partial<MutationDef> = {};
 const mutationOf = (enemy: Enemy): Partial<MutationDef> => (enemy.mutation ? MUTATIONS[enemy.mutation] : UNCHANGED);

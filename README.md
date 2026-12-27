@@ -54,7 +54,8 @@ events, and writes the HUD signals that Preact reads.
 
 `src/data/elements.ts` holds every rule and number:
 
-- **Counter wheel:** fire > nature > storm > frost > fire; light and shadow counter each other. `matchup()` answers for
+- **Counter wheel:** fire > nature > storm > frost > fire; water overcomes fire and falls to storm; light and shadow
+  counter each other. Only minions use water so far, so it has no infusion. `matchup()` answers for
   damage to enemies, to shields and to minions, each with its own multiplier table.
 - **Natural element:** `element` on an `EnemyDef`. `resist` only holds a species' exceptions to the wheel. An enemy
   without an element takes neutral damage apart from those exceptions.

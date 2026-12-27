@@ -246,7 +246,7 @@ function EnemyPanel() {
       </dl>
       <p class="affinity">{T.weakTo}: {weak.length ? weak.map((id) => <ElementTag key={id} id={id} compact />) : T.none}</p>
       <p class="affinity">{T.resists}: {strong.length ? strong.map((id) => <ElementTag key={id} id={id} compact />) : T.none}</p>
-      <p>{perk ? INFUSION_TEXT[perk] : ability}</p>
+      <p>{(perk && INFUSION_TEXT[perk]) ?? ability}</p>
       {target.mutation && (
         <p class="mutation-note">
           <MutationChip id={target.mutation} />

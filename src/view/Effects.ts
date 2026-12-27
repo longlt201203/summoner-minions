@@ -8,6 +8,7 @@ export const DEPTH = { board: 1, cursor: 3, actors: 10, projectiles: 60, effects
 
 const PARTICLE: Record<ElementId, { texture: string; gravityY: number; scale: number; spin: boolean }> = {
   fire: { texture: 'fx/dot', gravityY: -260, scale: 0.75, spin: false },
+  water: { texture: 'fx/dot', gravityY: 340, scale: 0.6, spin: false },
   frost: { texture: 'fx/shard', gravityY: 120, scale: 0.6, spin: true },
   nature: { texture: 'fx/leaf', gravityY: 160, scale: 0.6, spin: true },
   storm: { texture: 'fx/star', gravityY: 0, scale: 0.6, spin: true },
@@ -110,14 +111,15 @@ export class Effects {
     this.scene.tweens.add({ targets: cone, alpha: 0, duration: 340, onComplete: () => cone.destroy() });
   }
 
-  tidalWave(x: number, row: number, tiles: number, color: number): void {
+  tidalWave(x: number, row: number, tiles: number, element: ElementId): void {
+    const { color } = ELEMENTS[element];
     for (let lane = Math.max(0, row - 1); lane <= Math.min(4, row + 1); lane++) {
       const crest = this.scene.add
         .ellipse(x, toStageY(lane) - 18, 34, TILE_H * 0.8, color, 0.55)
         .setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.effects);
       this.scene.tweens.add({
         targets: crest, x: x + tiles * TILE_W, scaleX: 1.8, alpha: 0, duration: 520, ease: 'Quad.easeOut',
-        onUpdate: () => this.trail('frost', crest.x, crest.y + (Math.random() - 0.5) * 60),
+        onUpdate: () => this.trail(element, crest.x, crest.y + (Math.random() - 0.5) * 60),
         onComplete: () => crest.destroy(),
       });
     }

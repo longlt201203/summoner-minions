@@ -1,6 +1,6 @@
 import type { SceneryId } from '../data/scenery';
 
-export type ElementId = 'fire' | 'frost' | 'nature' | 'storm' | 'light' | 'shadow';
+export type ElementId = 'fire' | 'water' | 'frost' | 'nature' | 'storm' | 'light' | 'shadow';
 
 export type RoleId = 'melee' | 'ranged' | 'tank' | 'mana' | 'elemental' | 'control' | 'support' | 'assassin';
 
@@ -25,7 +25,8 @@ export type MutationId = 'swift' | 'steadfast' | 'vampiric' | 'volatile' | 'evas
 export type StatusId = 'burn' | 'poison' | 'chill' | 'freeze' | 'stun' | 'root' | 'sunder' | 'weaken';
 
 export type ReactionId =
-  | 'melt' | 'blaze' | 'superconduct' | 'overload' | 'conduct' | 'eclipse' | 'rimeroot' | 'refraction';
+  | 'melt' | 'blaze' | 'superconduct' | 'overload' | 'conduct' | 'eclipse' | 'rimeroot' | 'refraction'
+  | 'vaporize' | 'deepfreeze' | 'electrocharge' | 'overgrowth';
 
 export type TargetPriority = 'first' | 'strongest' | 'weakest' | 'counter';
 
@@ -200,5 +201,4 @@ export interface SpellDef {
   /** Tiles. */
   radius?: number;
   power: number;
-  element: ElementId;
 }

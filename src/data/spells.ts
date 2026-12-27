@@ -1,10 +1,11 @@
 import type { SpellDef, SpellId, TalentId } from '../core/types';
 
+/** Spell damage is true damage: it ignores elements, resistances and armor, and never triggers reactions. */
 export const SPELLS: Record<SpellId, SpellDef> = {
-  meteor: { id: 'meteor', cost: 110, cooldown: 50, targeted: true, radius: 1.5, power: 260, element: 'fire' },
+  meteor: { id: 'meteor', cost: 110, cooldown: 50, targeted: true, radius: 1.5, power: 350 },
   /** `power` heals this fraction of every unit's health; the barrier regains a flat 10. */
-  blessing: { id: 'blessing', cost: 100, cooldown: 70, targeted: false, power: 0.5, element: 'light' },
-  blizzard: { id: 'blizzard', cost: 150, cooldown: 90, targeted: false, power: 70, element: 'frost' },
+  blessing: { id: 'blessing', cost: 100, cooldown: 70, targeted: false, power: 0.5 },
+  blizzard: { id: 'blizzard', cost: 150, cooldown: 90, targeted: false, power: 350 },
 };
 export const SPELL_ORDER = Object.keys(SPELLS) as SpellId[];
 export const BLIZZARD_FREEZE = 3;

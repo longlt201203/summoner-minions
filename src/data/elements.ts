@@ -2,6 +2,7 @@ import type { ElementId, ReactionId, StatusApplication, TraitId } from '../core/
 
 export const ELEMENTS: Record<ElementId, { color: number; css: string }> = {
   fire: { color: 0xff7a3c, css: '#ff8a4f' },
+  water: { color: 0x3f86ff, css: '#6098ff' },
   frost: { color: 0x7fd8ff, css: '#86dcff' },
   nature: { color: 0x8edb4f, css: '#9be05e' },
   storm: { color: 0xffe45c, css: '#ffe566' },
@@ -11,19 +12,22 @@ export const ELEMENTS: Record<ElementId, { color: number; css: string }> = {
 
 export const ELEMENT_ORDER = Object.keys(ELEMENTS) as ElementId[];
 
-/** The counter wheel: each element overcomes the next, while light and shadow overcome each other. */
-export const OVERCOMES: Record<ElementId, ElementId> = {
-  fire: 'nature', nature: 'storm', storm: 'frost', frost: 'fire', light: 'shadow', shadow: 'light',
+/**
+ * The counter wheel: fire > nature > storm > frost > fire. Water stands beside frost: it overcomes fire and falls to
+ * storm. Light and shadow overcome each other.
+ */
+export const OVERCOMES: Record<ElementId, ElementId[]> = {
+  fire: ['nature'], water: ['fire'], frost: ['fire'], nature: ['storm'], storm: ['frost', 'water'], light: ['shadow'], shadow: ['light'],
 };
-export const counterOf = (element: ElementId): ElementId => ELEMENT_ORDER.find((id) => OVERCOMES[id] === element)!;
+export const countersOf = (element: ElementId): ElementId[] => ELEMENT_ORDER.filter((id) => OVERCOMES[id].includes(element));
 
 export type Matchup = 'counter' | 'same' | 'countered' | 'neutral';
 
 export function matchup(attack: ElementId | null, defender: ElementId | null): Matchup {
   if (!attack || !defender) return 'neutral';
-  if (OVERCOMES[attack] === defender) return 'counter';
+  if (OVERCOMES[attack].includes(defender)) return 'counter';
   if (attack === defender) return 'same';
-  return OVERCOMES[defender] === attack ? 'countered' : 'neutral';
+  return OVERCOMES[defender].includes(attack) ? 'countered' : 'neutral';
 }
 
 /** Damage dealt to an enemy's health. */
@@ -51,8 +55,8 @@ export interface InfusionDef {
   onHit?: StatusApplication & { everyNth: number };
 }
 
-/** What an infused enemy gains on top of the element itself. */
-export const INFUSIONS: Record<ElementId, InfusionDef> = {
+/** What an infused enemy gains on top of the element itself. No enemy carries water. */
+export const INFUSIONS: Partial<Record<ElementId, InfusionDef>> = {
   fire: { onHit: { id: 'burn', duration: 3, power: 8, everyNth: 2 } },
   frost: { ward: 0.3 },
   nature: { regen: 0.012 },
@@ -60,6 +64,8 @@ export const INFUSIONS: Record<ElementId, InfusionDef> = {
   light: { armor: 0.2 },
   shadow: { damage: 1.3 },
 };
+
+export const INFUSION_ORDER = Object.keys(INFUSIONS) as ElementId[];
 
 export interface ReactionDef {
   id: ReactionId;
@@ -70,6 +76,7 @@ export interface ReactionDef {
   splash?: { radius: number; fraction: number };
   knockback?: number;
   stun?: number;
+  freeze?: number;
   root?: number;
   sunder?: { power: number; duration: number };
   chain?: { jumps: number; fraction: number };
@@ -87,6 +94,10 @@ export const REACTIONS: ReactionDef[] = [
   { id: 'conduct', pair: ['nature', 'storm'], color: 0xd8f05a, chain: { jumps: 3, fraction: 0.7 } },
   { id: 'eclipse', pair: ['light', 'shadow'], color: 0xe0a4ff, maxHp: 0.09, bonus: 0.5 },
   { id: 'refraction', pair: ['light', 'frost'], color: 0xe6fbff, mana: 5, bonus: 0.3 },
+  { id: 'vaporize', pair: ['water', 'fire'], color: 0xd6e4ff, bonus: 0.8 },
+  { id: 'deepfreeze', pair: ['water', 'frost'], color: 0x9fd0ff, freeze: 1.6 },
+  { id: 'electrocharge', pair: ['water', 'storm'], color: 0xa9a4ff, chain: { jumps: 2, fraction: 0.6 }, stun: 0.5 },
+  { id: 'overgrowth', pair: ['water', 'nature'], color: 0x6fe0a0, root: 1.5, bonus: 0.3 },
 ];
 
 /** Seconds an elemental mark lingers on an enemy. */

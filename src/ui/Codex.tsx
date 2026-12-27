@@ -206,13 +206,13 @@ const Elements = () => (
       {ELEMENT_ORDER.map((id) => (
         <li key={id}>
           <span class="pair pair-beats">
-            {[id, OVERCOMES[id]].map((element) => (
+            {[id, ...OVERCOMES[id]].map((element) => (
               <span key={element} style={{ '--element': ELEMENTS[element].css }}><Icon name={ELEMENT_ICON[element]} /></span>
             ))}
           </span>
           <div>
-            <h3>{T.overcomes(ELEMENT_TEXT[id], ELEMENT_TEXT[OVERCOMES[id]])}</h3>
-            <p><b>{T.infused(ELEMENT_TEXT[id])}</b> {INFUSION_TEXT[id]}</p>
+            <h3>{T.overcomes(ELEMENT_TEXT[id], OVERCOMES[id].map((other) => ELEMENT_TEXT[other]).join(' và '))}</h3>
+            {INFUSION_TEXT[id] && <p><b>{T.infused(ELEMENT_TEXT[id])}</b> {INFUSION_TEXT[id]}</p>}
           </div>
         </li>
       ))}

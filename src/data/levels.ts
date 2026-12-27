@@ -1,6 +1,6 @@
 import { createRng } from '../core/rng';
 import type { BiomeId, ElementId, EnemyId, Foe, LevelDef, MissionDef, MissionKind, SpawnGroup, WaveDef } from '../core/types';
-import { ELEMENT_ORDER } from './elements';
+import { INFUSION_ORDER } from './elements';
 import { ENEMIES } from './enemies';
 
 const g = (enemy: EnemyId, count: number, interval = 2.5, delay = 0, rows?: number[]): SpawnGroup => ({
@@ -348,7 +348,7 @@ export function endlessWave(index: number, seed: number): WaveDef {
     const count = Math.max(1, Math.min(14, Math.round(budget / kinds / ENEMIES[pick.id].threat)));
     const group = g(pick.id, count, Math.max(1.1, 3 - index * 0.08), i * 3);
     const infused = index >= INFUSION_FROM && rng() < infusionChance(index);
-    groups.push(infused ? of(ELEMENT_ORDER[Math.floor(rng() * ELEMENT_ORDER.length)]!, group) : group);
+    groups.push(infused ? of(INFUSION_ORDER[Math.floor(rng() * INFUSION_ORDER.length)]!, group) : group);
   }
   return { groups };
 }

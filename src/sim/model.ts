@@ -95,7 +95,8 @@ export interface Projectile {
   status: StatusApplication[];
 }
 
-export type HitTone = 'normal' | 'weak' | 'resist' | 'dot';
+/** `true` is spell damage that ignores elements and armor. */
+export type HitTone = 'normal' | 'weak' | 'resist' | 'dot' | 'true';
 
 export type SimEvents = {
   summon: { unit: Unit };
@@ -106,7 +107,7 @@ export type SimEvents = {
   rebirth: { unit: Unit };
   enemySpawn: { enemy: Enemy };
   enemyAttack: { enemy: Enemy };
-  enemyHit: { enemy: Enemy; amount: number; element: ElementId; tone: HitTone };
+  enemyHit: { enemy: Enemy; amount: number; element: ElementId | null; tone: HitTone };
   enemyHeal: { enemy: Enemy; amount: number };
   enemyDied: { enemy: Enemy };
   enraged: { enemy: Enemy };
