@@ -7,7 +7,7 @@ import {
 import type { AttackDef, ElementId, MinionId, SpellId } from '../core/types';
 import { ELEMENTS, REACTIONS } from '../data/elements';
 import { foesIn } from '../data/levels';
-import { levelMultiplier, MINIONS, STAR_MULTIPLIER } from '../data/minions';
+import { MINIONS } from '../data/minions';
 import { sceneryFile, sceneryKey } from '../data/scenery';
 import { SPELLS } from '../data/spells';
 import { ELEMENT_TEXT, ENEMY_TEXT, REACTION_TEXT } from '../i18n/content';
@@ -36,17 +36,12 @@ export interface BattleSceneData {
   onEnd: (won: boolean) => void;
 }
 
-interface UnitView {
-  actor: ActorView;
-  pips: Phaser.GameObjects.Image[];
-}
-
 /** Draws a BattleSim and turns board input into simulation commands. */
 export class BattleScene extends Phaser.Scene {
   private sim!: BattleSim;
   private onEnd!: (won: boolean) => void;
   private effects!: Effects;
-  private readonly unitViews = new Map<number, UnitView>();
+  private readonly unitViews = new Map<number, ActorView>();
   private readonly enemyViews = new Map<number, ActorView>();
   private readonly projectileViews = new Map<number, Phaser.GameObjects.Image>();
   private witch!: Phaser.GameObjects.Image;
@@ -298,15 +293,15 @@ export class BattleScene extends Phaser.Scene {
       const y = toStageY(unit.row);
       fx.summonCircle(x, y, color);
       fx.burst(unit.def.element, x, y - 20, 16);
-      view.actor.container.setAlpha(0).setScale(0.6, 1.3);
-      this.tweens.add({ targets: view.actor.container, alpha: 1, scaleX: 1, scaleY: 1, duration: 300, ease: 'Back.easeOut' });
+      view.container.setAlpha(0).setScale(0.6, 1.3);
+      this.tweens.add({ targets: view.container, alpha: 1, scaleX: 1, scaleY: 1, duration: 300, ease: 'Back.easeOut' });
       playSfx('summon');
       hud.summonCount.value++;
       this.setExpression('happy', 900);
     });
-    events.on('unitAttack', ({ unit, windup }) => this.unitViews.get(unit.id)?.actor.act('attack', windup));
+    events.on('unitAttack', ({ unit, windup }) => this.unitViews.get(unit.id)?.act('attack', windup));
     events.on('unitHit', ({ unit, amount, tone }) => {
-      this.unitViews.get(unit.id)?.actor.flash(this.time.now);
+      this.unitViews.get(unit.id)?.flash(this.time.now);
       const [color, size] = tone === 'weak' ? ['#ff5f6e', 20] as const : tone === 'resist' ? ['#c9a9b4', 12] as const : ['#ff9a9a', 14] as const;
       fx.number(toStageX(unit.x), toBodyY(unit.row) - 10, amount, color, size);
       playSfx('hit', 90);
@@ -322,32 +317,23 @@ export class BattleScene extends Phaser.Scene {
       this.unitViews.delete(unit.id);
       if (this.selectedUnitId === unit.id) this.selectedUnitId = 0;
       if (!view) return;
-      view.pips.forEach((pip) => pip.destroy());
       if (recalled) {
         fx.summonCircle(toStageX(unit.x), toStageY(unit.row), 0xb9c8ff, 100);
         this.tweens.add({
-          targets: view.actor.container, alpha: 0, scaleX: 0.2, scaleY: 1.6, duration: 240,
-          onComplete: () => view.actor.container.destroy(),
+          targets: view.container, alpha: 0, scaleX: 0.2, scaleY: 1.6, duration: 240,
+          onComplete: () => view.container.destroy(),
         });
         playSfx('recall');
         return;
       }
-      view.actor.die(this);
+      view.die(this);
       this.voice(unit.def.visual.sprite, 'death');
       this.setExpression('worried', 1200);
     });
-    events.on('starUp', ({ unit }) => {
-      const view = this.unitViews.get(unit.id);
-      if (view) this.layoutPips(view, unit.star);
-      const x = toStageX(unit.x);
-      fx.ring(x, toBodyY(unit.row), 80, 0xffdf95, 460);
-      fx.burst('light', x, toBodyY(unit.row), 22);
-      playSfx('starUp');
-    });
     events.on('rebirth', ({ unit }) => {
       const view = this.unitViews.get(unit.id);
-      view?.actor.hold(true);
-      view?.actor.act('death');
+      view?.hold(true);
+      view?.act('death');
       this.voice(unit.def.visual.sprite, 'death');
     });
 
@@ -530,21 +516,11 @@ export class BattleScene extends Phaser.Scene {
 
   // ───────────────────────────────── Actors ──────────────────────────────────
 
-  private createUnitView(unit: Unit): UnitView {
+  private createUnitView(unit: Unit): ActorView {
     const actor = new ActorView(this, unit.def.visual, 'right', { barWidth: 58, barColor: 0x7fe08a, resting: 'idle' });
     actor.container.setPosition(toStageX(unit.x), toStageY(unit.row)).setDepth(DEPTH.actors + unit.row * 8);
-    const view: UnitView = { actor, pips: [] };
-    this.unitViews.set(unit.id, view);
-    return view;
-  }
-
-  private layoutPips(view: UnitView, star: number): void {
-    view.pips.forEach((pip) => pip.destroy());
-    view.pips = Array.from({ length: star }, (_, i) => {
-      const pip = this.add.image((i - (star - 1) / 2) * 17, 13, 'fx/star').setTint(0xffd873).setDisplaySize(17, 17);
-      view.actor.container.add(pip);
-      return pip;
-    });
+    this.unitViews.set(unit.id, actor);
+    return actor;
   }
 
   private createEnemyView(enemy: Enemy): void {
@@ -574,9 +550,8 @@ export class BattleScene extends Phaser.Scene {
 
   private updateUnits(time: number): void {
     for (const unit of this.sim.units.values()) {
-      const view = this.unitViews.get(unit.id);
-      if (!view) continue;
-      const { actor } = view;
+      const actor = this.unitViews.get(unit.id);
+      if (!actor) continue;
       actor.setHealth(unit.hp / unit.maxHp);
       actor.updateTint(time, unit.statuses);
       actor.setFrozen(unit.statuses.has('stun'));
@@ -737,13 +712,10 @@ export class BattleScene extends Phaser.Scene {
       if (previous) hud.unit.value = null;
       return;
     }
-    const multiplier = unit.attack.kind === 'mana'
-      ? (1 + 0.5 * (unit.star - 1)) * levelMultiplier(unit.level)
-      : STAR_MULTIPLIER[unit.star]! * levelMultiplier(unit.level) * (1 + unit.bonus.power);
     const next = {
-      id: unit.id, minion: unit.def.id, star: unit.star, level: unit.level,
-      hp: Math.ceil(unit.hp), maxHp: unit.maxHp, power: Math.round(unit.attack.power * multiplier),
-      bonusPercent: Math.round(unit.bonus.power * 100), upgradeCost: sim.upgradeCost(unit), refund: sim.recallRefund(unit),
+      id: unit.id, minion: unit.def.id,
+      hp: Math.ceil(unit.hp), maxHp: unit.maxHp, power: Math.round(sim.powerOf(unit)),
+      bonusPercent: Math.round(unit.bonus.power * 100), refund: sim.recallRefund(unit),
       priority: unit.priority, x: toStageX(unit.x), y: BOARD_Y + unit.row * TILE_H,
     };
     if (!previous || !sameRecord(next, previous)) hud.unit.value = next;

@@ -12,7 +12,7 @@ import { battle, battleScene, clientToStage, openMenu, setPaused, startBattle } 
 import { ENEMY_TEXT, INFUSION_TEXT, MINION_TEXT, PRIORITY_TEXT, SPELL_TEXT, TRAIT_TEXT } from '../i18n/content';
 import { T } from '../i18n/ui';
 import { hud, loadout, screen, settingsOpen, spells } from '../state/store';
-import { Button, ElementTag, FoeIcon, MinionIcon, Mission, Modal, SpellArt, Stars } from './common';
+import { Button, ElementTag, FoeIcon, MinionIcon, Mission, Modal, SpellArt } from './common';
 import { Icon, TRAIT_ICON } from './icons';
 import { Tutorial, tutorialOpen, tutorialTarget } from './Tutorial';
 import { chooseCard, chooseSpell, cycleSpeed } from './commands';
@@ -171,13 +171,11 @@ function UnitPanel() {
   const choosesTarget = kind === 'projectile' || kind === 'strike' || kind === 'chain';
   const left = unit.x > 780 ? unit.x - 60 - 280 : unit.x + 60;
   const top = Math.min(Math.max(76, unit.y - 60), STAGE_H - 120 - 290);
-  const canUpgrade = unit.upgradeCost !== null && hud.mana.value >= unit.upgradeCost;
   const nextPriority = PRIORITIES[(PRIORITIES.indexOf(unit.priority) + 1) % PRIORITIES.length]!;
   return (
     <aside class="unit-panel" style={{ left: `${left}px`, top: `${top}px` }} aria-label={text.name}>
       <header>
         <h2>{text.name}</h2>
-        <Stars count={unit.star} />
         <Button kind="close" title={T.close} onClick={() => battleScene()?.selectUnit(null)} />
       </header>
       <div class="meter meter-hp"><i style={{ transform: `scaleX(${unit.hp / unit.maxHp})` }} /></div>
@@ -186,7 +184,7 @@ function UnitPanel() {
         <dt>{kind === 'heal' ? T.healing : kind === 'mana' ? T.manaOut : T.power}</dt>
         <dd>{unit.power}{unit.bonusPercent > 0 && kind !== 'mana' && <em> (+{unit.bonusPercent}%)</em>}</dd>
       </dl>
-      <p>{unit.star >= 3 ? text.mastery : text.ability}</p>
+      <p>{text.ability}</p>
       {choosesTarget && (
         <button
           type="button"
@@ -199,15 +197,7 @@ function UnitPanel() {
           <Icon name="target" />{T.priority}: <b>{PRIORITY_TEXT[unit.priority]}</b>
         </button>
       )}
-      <footer>
-        <Button
-          kind="accent" icon="upgrade" sound={null} disabled={!canUpgrade}
-          onClick={() => battle()?.upgradeUnit(unit.id)}
-        >
-          {unit.upgradeCost === null ? T.maxStar : `${T.starUp} · ${unit.upgradeCost}`}
-        </Button>
-        <Button kind="quiet" sound={null} onClick={() => battle()?.recall(unit.id)}>{`${T.recall} · +${unit.refund}`}</Button>
-      </footer>
+      <Button kind="quiet" sound={null} onClick={() => battle()?.recall(unit.id)}>{`${T.recall} · +${unit.refund}`}</Button>
     </aside>
   );
 }

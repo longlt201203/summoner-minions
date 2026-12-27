@@ -2,11 +2,9 @@ import Phaser from 'phaser';
 import { setMood } from './audio/music';
 import { playSfx } from './audio/sfx';
 import { RENDER_SCALE, STAGE_H, STAGE_W } from './core/constants';
-import { minionLevel } from './core/save';
 import type { MinionId } from './core/types';
 import { getLevel } from './data/levels';
 import { MISSION_REWARD, missionKey, missionMet } from './data/missions';
-import { MINION_ORDER } from './data/minions';
 import { INTRO, OUTRO, type DialogueLine } from './i18n/dialogues';
 import { BattleSim } from './sim/BattleSim';
 import {
@@ -104,7 +102,6 @@ export function startBattle(levelId: string): void {
       level: getLevel(levelId),
       loadout: loadout.value,
       spells: spells.value,
-      minionLevels: Object.fromEntries(MINION_ORDER.map((id) => [id, minionLevel(save.value, id)])),
       talents: talents.value,
       seed: Date.now() >>> 0,
     });

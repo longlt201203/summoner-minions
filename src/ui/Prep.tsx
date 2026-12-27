@@ -1,7 +1,6 @@
 import { signal } from '@preact/signals';
 import { playSfx } from '../audio/sfx';
 import { MAX_LOADOUT } from '../core/constants';
-import { minionLevel } from '../core/save';
 import type { ElementId, Foe, MinionId } from '../core/types';
 import { counterOf } from '../data/elements';
 import { foeKey, foesIn, getLevel } from '../data/levels';
@@ -121,7 +120,7 @@ export function Prep({ levelId }: { levelId: string }) {
           </ul>
           <div class="pick-info">
             <div>
-              <h3>{MINION_TEXT[info.id].name} <small>{T.level(minionLevel(save.value, info.id))}</small></h3>
+              <h3>{MINION_TEXT[info.id].name}</h3>
               <p class="tags"><ElementTag id={info.element} /><span class="role"><Icon name={ROLE_ICON[info.role]} />{ROLE_TEXT[info.role]}</span></p>
             </div>
             <p>{MINION_TEXT[info.id].ability}</p>

@@ -12,8 +12,6 @@ export const BOARD_X = 238;
 export const BOARD_Y = 102;
 
 export const MAX_LOADOUT = 8;
-export const MAX_STAR = 3;
-export const MAX_MINION_LEVEL = 5;
 export const MAX_MANA = 999;
 /** Just past the right edge of the stage. */
 export const SPAWN_X = COLS + 1.2;

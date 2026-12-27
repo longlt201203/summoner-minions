@@ -13,7 +13,7 @@ Read a similar existing entry first and match its shape. All text is Vietnamese;
 1. `src/core/types.ts`: add the id to `MinionId`.
 2. `src/data/minions.ts`: add the config. Its place in the table is its display order. `visual.sprite` must be a
    key in `src/data/generated/sprites.json`; if the art is new, use the `add-assets` skill first.
-3. `src/i18n/content.ts`: `MINION_TEXT` (name, title, ability, mastery, lore). The numbers in the text must match
+3. `src/i18n/content.ts`: `MINION_TEXT` (name, title, ability, lore). The numbers in the text must match
    the config.
 4. `src/i18n/lore.ts`: `MINION_STORY`.
 5. Make it obtainable: `unlocks` on a level in `src/data/levels.ts` (one minion per level), or `STARTER_MINIONS`.

@@ -3,7 +3,6 @@ import type { MinionId, SpellId, TalentId } from './types';
 import { BOND_GIFTS, BOND_THRESHOLDS, bondLevelFor } from '../data/bond';
 import { ENEMY_ORDER } from '../data/enemies';
 import { LEVELS } from '../data/levels';
-import { MAX_MINION_LEVEL } from './constants';
 import { MINION_ORDER, STARTER_MINIONS } from '../data/minions';
 import { TALENT_ORDER, TALENTS } from '../data/spells';
 
@@ -25,7 +24,6 @@ const saveSchema = z.object({
   crystals: z.number().int().min(0).catch(0),
   /** Level id -> best star count. */
   stars: z.record(z.string(), z.number().int().min(0).max(3)).catch({}),
-  minionLevels: z.record(z.string(), z.number().int().min(1).max(MAX_MINION_LEVEL)).catch({}),
   talents: z.record(z.string(), z.number().int().min(0)).catch({}),
   loadout: z.array(z.string()).catch([]),
   seenEnemies: z.array(z.string()).catch([]),
@@ -46,11 +44,23 @@ export type SaveData = z.infer<typeof saveSchema>;
 
 export const freshSave = (): SaveData => saveSchema.parse({ version: 1 });
 
+/** Minion levels were removed from the game; saves from before that still carry them. */
+const retiredSchema = z.object({ minionLevels: z.record(z.string(), z.number().int().min(1).max(5)).catch({}) });
+/** Crystals a minion's level had cost in total, by level. */
+const RETIRED_LEVEL_SPEND = [0, 0, 30, 80, 160, 280];
+
+/** Returns what was spent on minion levels. The field is dropped on the next write, so this pays once. */
+function retiredRefund(raw: unknown): number {
+  const levels = retiredSchema.safeParse(raw).data?.minionLevels ?? {};
+  return Object.values(levels).reduce((sum, level) => sum + (RETIRED_LEVEL_SPEND[level] ?? 0), 0);
+}
+
 export function loadSave(): SaveData {
   try {
-    const raw = localStorage.getItem(KEY);
-    const parsed = raw ? saveSchema.safeParse(JSON.parse(raw)) : null;
-    if (parsed?.success) return parsed.data;
+    const stored = localStorage.getItem(KEY);
+    const raw: unknown = stored ? JSON.parse(stored) : null;
+    const parsed = saveSchema.safeParse(raw);
+    if (parsed.success) return { ...parsed.data, crystals: parsed.data.crystals + retiredRefund(raw) };
   } catch {
     // Unreadable or blocked storage: play with a fresh in-memory save.
   }
@@ -73,8 +83,6 @@ export function unlockedMinions(save: SaveData): MinionId[] {
 
 export const unlockedSpells = (save: SaveData): SpellId[] =>
   LEVELS.flatMap((level) => (level.unlocksSpell && (save.stars[level.id] ?? 0) > 0 ? [level.unlocksSpell] : []));
-
-export const minionLevel = (save: SaveData, id: MinionId): number => save.minionLevels[id] ?? 1;
 
 export function talentLevels(save: SaveData): Record<TalentId, number> {
   return Object.fromEntries(

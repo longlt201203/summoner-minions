@@ -47,83 +47,70 @@ export const PRIORITY_TEXT: Record<TargetPriority, string> = {
   first: 'Gần kết giới nhất', strongest: 'Nhiều máu nhất', weakest: 'Ít máu nhất', counter: 'Khắc hệ nhất',
 };
 
-export const MINION_TEXT: Record<MinionId, { name: string; title: string; ability: string; mastery: string; lore: string }> = {
+export const MINION_TEXT: Record<MinionId, { name: string; title: string; ability: string; lore: string }> = {
   wisp: {
     name: 'Đốm Linh', title: 'Ngọn đèn của rừng đêm',
     ability: 'Cứ 8 giây lại ngưng tụ 20 ma lực cho bạn.',
-    mastery: 'Ngưng tụ ma lực nhanh hơn 25%.',
     lore: 'Những đốm sáng này từng dẫn đường cho Nguyệt An khi cô lạc trong rừng hồi bé.',
   },
   goblin: {
     name: 'Gộc Chùy Gai', title: 'Dũng sĩ yêu tinh',
     ability: 'Vung chùy gai đánh mạnh kẻ địch ngay trước mặt.',
-    mastery: 'Cú vung quét cả nhóm địch và đẩy lùi chúng.',
     lore: 'Từng là kẻ trộm bánh nướng. Nay thề bảo vệ lò bánh ấy bằng cả mạng sống.',
   },
   kitsune: {
     name: 'Bạch Hồ', title: 'Cáo tuyết chín đuôi',
     ability: 'Phóng hồ hỏa băng giá dọc theo hàng, làm chậm mục tiêu. Bắn được địch bay.',
-    mastery: 'Tốc độ phóng hồ hỏa tăng mạnh.',
     lore: 'Chỉ chịu nghe lời sau khi được chải lông đủ chín cái đuôi.',
   },
   golem: {
     name: 'Thạch Vệ', title: 'Người khổng lồ phủ rêu',
     ability: 'Chặn đường bằng thân đá, phản lại 18% sát thương phải chịu và làm choáng địch.',
-    mastery: 'Cú đấm gây chấn động diện rộng và choáng lâu hơn.',
     lore: 'Ngủ quên ba trăm năm giữa thung lũng. Chim vẫn làm tổ trên vai ông.',
   },
   unicorn: {
     name: 'Kỳ Lân Nguyệt', title: 'Ánh trăng chữa lành',
     ability: 'Hồi máu cho đồng minh bị thương nặng nhất ở các ô xung quanh.',
-    mastery: 'Tầm hồi máu rộng hơn và nhanh hơn.',
     lore: 'Bước chân của nàng khiến hoa dạ lan nở giữa mùa đông.',
   },
   ember: {
     name: 'Hỏa Long', title: 'Rồng than hồng',
     ability: 'Phun lửa thiêu mọi kẻ địch trong 3 ô phía trước.',
-    mastery: 'Luồng lửa vươn xa hơn và thiêu đốt gấp đôi.',
     lore: 'Hay hắt hơi. Rèm cửa nhà Nguyệt An đã thay bốn lần.',
   },
   thorn: {
     name: 'Mộc Long', title: 'Rồng gai độc',
     ability: 'Bắn cầu độc nổ lan sang hàng bên. Độc cộng dồn tối đa 4 lần.',
-    mastery: 'Vùng nổ lớn hơn và độc mạnh gấp đôi.',
     lore: 'Ăn chay trường, trừ quái vật.',
   },
   wyrm: {
     name: 'Giao Long', title: 'Chúa sông ngầm',
     ability: 'Gọi sóng dữ đẩy lùi và làm chậm địch mặt đất trên ba hàng.',
-    mastery: 'Sóng mạnh hơn, dâng thường xuyên hơn.',
     lore: 'Người làng thả bánh xuống sông mỗi rằm. Giao Long chưa quên một chiếc nào.',
   },
   storm: {
     name: 'Lôi Long', title: 'Rồng sấm thân dài',
     ability: 'Phóng tia sét nảy qua tối đa 4 kẻ địch.',
-    mastery: 'Tia sét nảy qua tối đa 7 kẻ địch.',
     lore: 'Đừng xoa đầu trước cơn giông.',
   },
   frost: {
     name: 'Băng Long', title: 'Hơi thở mùa đông',
     ability: 'Phả hàn khí đóng băng mọi kẻ địch trong 3 ô phía trước.',
-    mastery: 'Đóng băng lâu hơn và ra đòn nhanh hơn.',
     lore: 'Mùa hè là mùa rồng này được yêu quý nhất làng.',
   },
   phoenix: {
     name: 'Phượng Hoàng', title: 'Ngọn lửa bất tử',
     ability: 'Ném cầu lửa nổ lan. Khi gục ngã sẽ hồi sinh một lần từ trứng, thiêu cháy địch xung quanh.',
-    mastery: 'Vụ nổ lan rất rộng và bắn nhanh hơn.',
     lore: 'Mỗi lần tái sinh lại quên mất mình ghét ai.',
   },
   umbra: {
     name: 'Ảnh Long', title: 'Thợ săn bóng tối',
     ability: 'Tấn công bất kỳ kẻ địch nào trên chiến trường. Gây gấp đôi sát thương lên mục tiêu dưới 35% máu.',
-    mastery: 'Đòn kết liễu mạnh hơn nhiều và nhanh hơn.',
     lore: 'Sống trong cái bóng của tháp chuông. Chỉ Mun nhìn thấy khi nào nó ở nhà.',
   },
   aurum: {
     name: 'Kim Long', title: 'Vương miện bình minh',
     ability: 'Bắn tia sáng ba hàng. Hào quang tăng 25% sức mạnh cho 8 ô xung quanh.',
-    mastery: 'Tia sáng mạnh hơn và phá giáp mục tiêu.',
     lore: 'Con rồng cuối cùng từng bay cùng Đại Triệu Hồi Sư đời đầu.',
   },
 };

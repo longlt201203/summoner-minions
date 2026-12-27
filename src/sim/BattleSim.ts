@@ -1,5 +1,5 @@
 import mitt from 'mitt';
-import { COLS, MAX_MANA, MAX_STAR, ROWS, SPAWN_X } from '../core/constants';
+import { COLS, MAX_MANA, ROWS, SPAWN_X } from '../core/constants';
 import { createRng, shuffled, type Rng } from '../core/rng';
 import type {
   AttackDef, ElementId, EnemyId, LevelDef, MinionId, SpellId, StatusApplication, TalentId, TargetPriority, TraitId, WaveDef,
@@ -10,7 +10,7 @@ import {
 } from '../data/elements';
 import { affinityOf, ENEMIES, isResisted, isWeak } from '../data/enemies';
 import { endlessHpScale, endlessWave } from '../data/levels';
-import { levelMultiplier, MINIONS, STAR_MULTIPLIER, starCost } from '../data/minions';
+import { MINIONS } from '../data/minions';
 import type { MissionTally } from '../data/missions';
 import { BASE_BARRIER, BASE_REGEN, BLESSING_BARRIER, BLIZZARD_FREEZE, SPELLS, TALENTS } from '../data/spells';
 import type { BattleStats, Enemy, HitTone, Projectile, SimEvents, StatusMap, Unit } from './model';
@@ -32,7 +32,6 @@ export interface BattleOptions {
   level: LevelDef;
   loadout: MinionId[];
   spells: SpellId[];
-  minionLevels: Partial<Record<MinionId, number>>;
   talents: Record<TalentId, number>;
   seed: number;
 }
@@ -160,14 +159,12 @@ export class BattleSim {
     const result = this.checkSummon(id, row, col);
     if (result !== 'ok') return result;
     const def = MINIONS[id];
-    const level = this.options.minionLevels[id] ?? 1;
-    const maxHp = Math.round(def.hp * levelMultiplier(level));
     const unit: Unit = {
-      id: this.nextId++, def, row, col, x: col + 0.5, star: 1, level,
-      hp: maxHp, maxHp, attack: def.attack, priority: 'first',
+      id: this.nextId++, def, row, col, x: col + 0.5,
+      hp: def.hp, maxHp: def.hp, attack: def.attack, priority: 'first',
       cooldown: def.attack.kind === 'mana' ? def.attack.interval * 0.6 : 0.5,
       windup: 0, statuses: new Map(), bonus: { power: 0, haste: 0, armor: 0 },
-      reborn: false, egg: 0, invested: def.cost, dead: false,
+      reborn: false, egg: 0, dead: false,
     };
     this.spend(def.cost);
     this.cardCooldowns.set(id, def.cooldown);
@@ -180,27 +177,8 @@ export class BattleSim {
     return 'ok';
   }
 
-  upgradeCost(unit: Unit): number | null {
-    return unit.star >= MAX_STAR ? null : starCost(unit.def, unit.star);
-  }
-
-  upgradeUnit(unitId: number): boolean {
-    const unit = this.units.get(unitId);
-    const cost = unit ? this.upgradeCost(unit) : null;
-    if (!unit || cost === null || this.mana < cost || this.outcome !== 'running') return false;
-    this.spend(cost);
-    unit.invested += cost;
-    unit.star++;
-    const maxHp = Math.round(unit.def.hp * levelMultiplier(unit.level) * STAR_MULTIPLIER[unit.star]!);
-    unit.hp = Math.min(maxHp, unit.hp + (maxHp - unit.maxHp));
-    unit.maxHp = maxHp;
-    if (unit.star === MAX_STAR) unit.attack = { ...unit.def.attack, ...unit.def.mastery };
-    this.events.emit('starUp', { unit });
-    return true;
-  }
-
   recallRefund(unit: Unit): number {
-    return Math.floor(unit.invested * RECALL_REFUND * (0.4 + 0.6 * (unit.hp / unit.maxHp)));
+    return Math.floor(unit.def.cost * RECALL_REFUND * (0.4 + 0.6 * (unit.hp / unit.maxHp)));
   }
 
   recall(unitId: number): void {
@@ -444,8 +422,9 @@ export class BattleSim {
     return best;
   }
 
-  private powerOf(unit: Unit): number {
-    return unit.attack.power * STAR_MULTIPLIER[unit.star]! * levelMultiplier(unit.level) * (1 + unit.bonus.power);
+  /** What one attack deals, heals or brews. Field bonuses do not speed up the mana economy. */
+  powerOf(unit: Unit): number {
+    return unit.attack.kind === 'mana' ? unit.attack.power : unit.attack.power * (1 + unit.bonus.power);
   }
 
   private resolveAttack(unit: Unit): void {
@@ -454,8 +433,7 @@ export class BattleSim {
     const status = attack.status ?? [];
 
     if (attack.kind === 'mana') {
-      // Mana output scales gently so stars stay an economy choice, not a runaway.
-      this.gainMana(Math.round(attack.power * (1 + 0.5 * (unit.star - 1)) * levelMultiplier(unit.level)), unit.x, unit.row);
+      this.gainMana(power, unit.x, unit.row);
       return;
     }
     if (attack.kind === 'heal') {
@@ -867,7 +845,7 @@ export class BattleSim {
       unit, amount, tone: !attacker ? 'dot' : edge === 'counter' ? 'weak' : edge === 'neutral' ? 'normal' : 'resist',
     });
     if (attacker && !attacker.dead && unit.def.thorns) {
-      this.hitEnemy(attacker, amount * unit.def.thorns * STAR_MULTIPLIER[unit.star]!, unit.def.element, unit, [], false);
+      this.hitEnemy(attacker, amount * unit.def.thorns, unit.def.element, unit, [], false);
     }
     if (unit.hp > 0) return;
     if (unit.def.rebirth && !unit.reborn) {

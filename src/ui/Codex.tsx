@@ -100,7 +100,6 @@ function Minions() {
             {def.traits.map((trait) => <span key={trait} class="role"><Icon name={TRAIT_ICON[trait]} />{TRAIT_TEXT[trait].name}</span>)}
           </p>
           <p>{text.ability}</p>
-          <p class="mastery"><b>{T.star3}</b> {text.mastery}</p>
           <dl class="stats">
             <div><dt>{T.cost}</dt><dd>{def.cost}</dd></div>
             <div><dt>{T.rest}</dt><dd>{T.seconds(def.cooldown)}</dd></div>

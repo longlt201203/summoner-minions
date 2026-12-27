@@ -86,8 +86,6 @@ export interface MinionDef {
   /** Fraction of incoming damage ignored. */
   armor: number;
   attack: AttackDef;
-  /** Applied on top of `attack` when the unit reaches three stars. */
-  mastery: Partial<AttackDef>;
   /** Bonus damage fraction granted to units in the eight surrounding tiles. */
   aura?: number;
   /** Fraction of damage taken returned to the attacker. */

@@ -16,8 +16,6 @@ export interface Unit {
   col: number;
   /** Center in tile space. */
   x: number;
-  star: number;
-  level: number;
   hp: number;
   maxHp: number;
   attack: AttackDef;
@@ -31,8 +29,6 @@ export interface Unit {
   reborn: boolean;
   /** Seconds left inside the rebirth egg (invulnerable, inactive). */
   egg: number;
-  /** Mana spent on it, used for the recall refund. */
-  invested: number;
   dead: boolean;
 }
 
@@ -101,7 +97,6 @@ export type SimEvents = {
   unitHit: { unit: Unit; amount: number; tone: HitTone };
   unitHeal: { unit: Unit; amount: number };
   unitDied: { unit: Unit; recalled: boolean };
-  starUp: { unit: Unit };
   rebirth: { unit: Unit };
   enemySpawn: { enemy: Enemy };
   enemyAttack: { enemy: Enemy };

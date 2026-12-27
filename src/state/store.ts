@@ -1,10 +1,9 @@
 import { computed, effect, signal } from '@preact/signals';
 import type { ElementId, EnemyId, Foe, MinionId, MissionDef, SpellId, TalentId, TargetPriority, TraitId } from '../core/types';
-import { MAX_LOADOUT, MAX_MINION_LEVEL } from '../core/constants';
+import { MAX_LOADOUT } from '../core/constants';
 import {
-  freshSave, isAllUnlocked, loadSave, minionLevel, talentLevels, unlockAll, unlockedMinions, unlockedSpells, writeSave, type SaveData, type Settings,
+  freshSave, isAllUnlocked, loadSave, talentLevels, unlockAll, unlockedMinions, unlockedSpells, writeSave, type SaveData, type Settings,
 } from '../core/save';
-import { LEVEL_COST } from '../data/minions';
 import { TALENTS } from '../data/spells';
 import type { DialogueLine } from '../i18n/dialogues';
 
@@ -67,17 +66,6 @@ export function toggleLoadout(id: MinionId): boolean {
   return true;
 }
 
-export function buyMinionLevel(id: MinionId): boolean {
-  const level = minionLevel(save.value, id);
-  const cost = LEVEL_COST[level];
-  if (level >= MAX_MINION_LEVEL || cost === undefined || save.value.crystals < cost) return false;
-  patchSave({
-    crystals: save.value.crystals - cost,
-    minionLevels: { ...save.value.minionLevels, [id]: level + 1 },
-  });
-  return true;
-}
-
 export function buyTalent(id: TalentId): boolean {
   const level = talents.value[id];
   const cost = TALENTS[id].cost[level];
@@ -95,13 +83,10 @@ export function markEnemySeen(id: EnemyId): void {
 export interface UnitPanel {
   id: number;
   minion: MinionId;
-  star: number;
-  level: number;
   hp: number;
   maxHp: number;
   power: number;
   bonusPercent: number;
-  upgradeCost: number | null;
   refund: number;
   priority: TargetPriority;
   x: number;
