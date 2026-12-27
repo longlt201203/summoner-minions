@@ -57,6 +57,7 @@ export const T = {
   finalWaveHold: 'Hạ nốt những kẻ còn lại!',
   callWave: 'Gọi đợt sớm',
   callWaveBonus: (n: number) => `+${n} ma lực`,
+  manaPulse: (n: number, s: number) => `+${n} sau ${s}s`,
   waveBanner: (n: number) => `Đợt ${n}`,
   finalWave: 'Đợt cuối cùng',
   bossBanner: (name: string) => `${name} xuất hiện`,

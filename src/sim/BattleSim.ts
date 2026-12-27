@@ -12,7 +12,9 @@ import { affinityOf, ENEMIES, isResisted, isWeak } from '../data/enemies';
 import { endlessHpScale, endlessWave } from '../data/levels';
 import { MINIONS } from '../data/minions';
 import type { MissionTally } from '../data/missions';
-import { BASE_BARRIER, BASE_REGEN, BLESSING_BARRIER, BLIZZARD_FREEZE, SPELLS, TALENTS } from '../data/spells';
+import {
+  BASE_BARRIER, BLESSING_BARRIER, BLIZZARD_FREEZE, MANA_PULSE, MANA_PULSE_INTERVAL, SPELLS, TALENTS,
+} from '../data/spells';
 import type { BattleStats, Enemy, HitTone, Projectile, SimEvents, StatusMap, Unit } from './model';
 
 const STEP = 1 / 60;
@@ -63,7 +65,8 @@ export class BattleSim {
   readonly loadout: MinionId[];
   readonly spells: SpellId[];
   readonly maxBarrier: number;
-  readonly manaRegen: number;
+  /** Mana granted by each periodic pulse. */
+  readonly manaPulse: number;
 
   mana: number;
   barrier: number;
@@ -71,6 +74,8 @@ export class BattleSim {
   waveIndex = -1;
   /** Seconds to the next wave. */
   waveTimer = FIRST_WAVE_DELAY;
+  /** Seconds to the next mana pulse. */
+  manaTimer = MANA_PULSE_INTERVAL;
   outcome: 'running' | 'won' | 'lost' = 'running';
   readonly cardCooldowns = new Map<MinionId, number>();
   readonly spellCooldowns = new Map<SpellId, number>();
@@ -100,7 +105,7 @@ export class BattleSim {
     this.maxBarrier = BASE_BARRIER + talents.barrier * TALENTS.barrier.step;
     this.barrier = this.maxBarrier;
     this.mana = options.level.startMana + talents.startMana * TALENTS.startMana.step;
-    this.manaRegen = BASE_REGEN * (1 + talents.manaRegen * TALENTS.manaRegen.step);
+    this.manaPulse = MANA_PULSE + talents.manaRegen * TALENTS.manaRegen.step;
     this.spellPower = 1 + talents.spellPower * TALENTS.spellPower.step;
     this.counterPower = 1 + talents.affinity * TALENTS.affinity.step;
   }
@@ -237,7 +242,11 @@ export class BattleSim {
 
   private step(dt: number): void {
     this.time += dt;
-    this.mana = Math.min(MAX_MANA, this.mana + this.manaRegen * dt);
+    this.manaTimer -= dt;
+    if (this.manaTimer <= 0) {
+      this.manaTimer += MANA_PULSE_INTERVAL;
+      this.gainMana(this.manaPulse, 0.5, 2);
+    }
     tickCooldowns(this.cardCooldowns, dt);
     tickCooldowns(this.spellCooldowns, dt);
     this.stepWaves(dt);

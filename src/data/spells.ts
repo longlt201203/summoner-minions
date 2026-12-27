@@ -21,7 +21,8 @@ export interface TalentDef {
 
 export const TALENTS: Record<TalentId, TalentDef> = {
   startMana: { id: 'startMana', max: 4, step: 25, cost: [30, 45, 65, 90] },
-  manaRegen: { id: 'manaRegen', max: 5, step: 0.08, cost: [35, 50, 70, 95, 125] },
+  /** Extra mana in every periodic pulse. */
+  manaRegen: { id: 'manaRegen', max: 5, step: 2, cost: [35, 50, 70, 95, 125] },
   barrier: { id: 'barrier', max: 4, step: 15, cost: [25, 40, 60, 85] },
   spellPower: { id: 'spellPower', max: 4, step: 0.2, cost: [30, 45, 65, 90] },
   /** Extra damage on hits an enemy or its shield is weak to. */
@@ -30,5 +31,6 @@ export const TALENTS: Record<TalentId, TalentDef> = {
 export const TALENT_ORDER = Object.keys(TALENTS) as TalentId[];
 
 export const BASE_BARRIER = 100;
-/** Mana per second before talents. */
-export const BASE_REGEN = 5;
+/** Mana arrives in pulses: this much before talents, once per interval in seconds. */
+export const MANA_PULSE = 20;
+export const MANA_PULSE_INTERVAL = 15;

@@ -686,6 +686,8 @@ export class BattleScene extends Phaser.Scene {
   private syncHud(): void {
     const { sim } = this;
     hud.mana.value = Math.floor(sim.mana);
+    hud.manaPulse.value = sim.manaPulse;
+    hud.manaCountdown.value = Math.max(0, Math.ceil(sim.manaTimer));
     hud.barrier.value = Math.ceil(sim.barrier);
     hud.maxBarrier.value = sim.maxBarrier;
     hud.wave.value = Math.max(0, sim.waveIndex + 1);

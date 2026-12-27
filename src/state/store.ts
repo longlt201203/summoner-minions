@@ -135,6 +135,9 @@ export interface BattleResult {
 /** Written by the battle scene every frame; signals only notify when a value changes. */
 export const hud = {
   mana: signal(0),
+  /** The next periodic mana gain and the whole seconds until it. */
+  manaPulse: signal(0),
+  manaCountdown: signal(0),
   barrier: signal(0),
   maxBarrier: signal(100),
   wave: signal(0),

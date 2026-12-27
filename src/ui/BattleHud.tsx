@@ -289,7 +289,7 @@ export function BattleHud() {
         <div class="mana" role="status" aria-label={`${T.mana}: ${hud.mana.value}`}>
           <Icon name="swirl" />
           <b>{hud.mana.value}</b>
-          <span>{T.mana}</span>
+          <span aria-hidden="true">{T.manaPulse(hud.manaPulse.value, hud.manaCountdown.value)}</span>
         </div>
         <div class="cards">{loadout.value.map((id, i) => <Card key={id} id={id} index={i} />)}</div>
         {spells.value.length > 0 && (
