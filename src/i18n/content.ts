@@ -50,7 +50,7 @@ export const PRIORITY_TEXT: Record<TargetPriority, string> = {
 export const MINION_TEXT: Record<MinionId, { name: string; title: string; ability: string; lore: string }> = {
   wisp: {
     name: 'Đốm Linh', title: 'Ngọn đèn của rừng đêm',
-    ability: 'Cứ 10 giây lại ngưng tụ 20 ma lực cho bạn.',
+    ability: 'Cứ 10 giây lại ngưng tụ 25 ma lực cho bạn.',
     lore: 'Những đốm sáng này từng dẫn đường cho Nguyệt An khi cô lạc trong rừng hồi bé.',
   },
   goblin: {
@@ -156,7 +156,7 @@ export const SPELL_TEXT: Record<SpellId, { name: string; effect: string }> = {
 
 export const TALENT_TEXT: Record<TalentId, { name: string; effect: (level: number) => string }> = {
   startMana: { name: 'Bình Ma Lực', effect: (l) => `Bắt đầu trận với thêm ${l * 25} ma lực` },
-  manaRegen: { name: 'Suối Nguồn', effect: (l) => `Mỗi 15 giây nhận thêm ${l * 2} ma lực` },
+  manaRegen: { name: 'Suối Nguồn', effect: (l) => `Mỗi 8 giây nhận thêm ${l * 2} ma lực` },
   barrier: { name: 'Kết Giới Dày', effect: (l) => `Kết giới có thêm ${l * 15} độ bền` },
   spellPower: { name: 'Tinh Tú Hộ Mệnh', effect: (l) => `Phép thuật mạnh hơn ${l * 20}%` },
   affinity: { name: 'Luật Tương Khắc', effect: (l) => `Đòn khắc hệ mạnh hơn ${l * 8}%` },

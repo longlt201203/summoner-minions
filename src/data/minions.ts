@@ -4,7 +4,7 @@ export const MINIONS: Record<MinionId, MinionDef> = {
   wisp: {
     id: 'wisp', role: 'mana', element: 'light', traits: ['spirit'],
     cost: 50, cooldown: 5, hp: 90, armor: 0,
-    attack: { kind: 'mana', element: 'light', power: 20, interval: 10, windup: 0.45, range: 0, lanes: 'row', hitsAir: false },
+    attack: { kind: 'mana', element: 'light', power: 25, interval: 10, windup: 0.45, range: 0, lanes: 'row', hitsAir: false },
     visual: { sprite: 'wisp', scale: 2 },
   },
   goblin: {

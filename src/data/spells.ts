@@ -32,5 +32,5 @@ export const TALENT_ORDER = Object.keys(TALENTS) as TalentId[];
 
 export const BASE_BARRIER = 100;
 /** Mana arrives in pulses: this much before talents, once per interval in seconds. */
-export const MANA_PULSE = 20;
-export const MANA_PULSE_INTERVAL = 15;
+export const MANA_PULSE = 25;
+export const MANA_PULSE_INTERVAL = 8;
