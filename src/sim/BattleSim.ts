@@ -8,7 +8,7 @@ import {
   ENEMY_MATCHUP_DAMAGE, findReaction, INFUSIONS, INNATE_REACTION_COOLDOWN, MARK_DURATION, matchup, REACTION_COOLDOWN,
   RESONANCE_BONUS, TRAITS, WARD_BREAK_STUN, WARD_DAMAGE, type InfusionDef, type ReactionDef,
 } from '../data/elements';
-import { affinityOf, ENEMIES, isResisted, isWeak } from '../data/enemies';
+import { affinityOf, BOSS_GIRTH, ENEMIES, isResisted, isWeak } from '../data/enemies';
 import { endlessHpScale, endlessWave } from '../data/levels';
 import { MINIONS } from '../data/minions';
 import {
@@ -410,7 +410,7 @@ export class BattleSim {
     if (lanes === 'row' ? rowGap > 0 : lanes === 'near' ? rowGap > 1 : false) return false;
     if (lanes === 'any') return true;
     const ahead = enemy.x - unit.x;
-    return ahead >= -0.45 && ahead <= range;
+    return ahead >= -0.45 && ahead - (enemy.def.boss ? BOSS_GIRTH : 0) <= range;
   }
 
   private pickTarget(unit: Unit): Enemy | null {

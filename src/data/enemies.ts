@@ -123,6 +123,9 @@ export const ENEMIES: Record<EnemyId, EnemyDef> = {
   },
 };
 
+/** Tiles from a boss's center to the front of its body. Attacks reach it there, not only at the center. */
+export const BOSS_GIRTH = 0.5;
+
 export const ENEMY_ORDER = Object.keys(ENEMIES) as EnemyId[];
 
 /** Damage multiplier per attacking element. A borrowed element hides the species' own quirks. */
