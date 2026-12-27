@@ -101,7 +101,7 @@ export const MINION_TEXT: Record<MinionId, { name: string; title: string; abilit
   },
   storm: {
     name: 'Lôi Long', title: 'Rồng sấm thân dài',
-    ability: 'Phóng tia sét nảy qua tối đa 4 kẻ địch.',
+    ability: 'Phóng tia sét đánh trúng tối đa 3 kẻ địch.',
     lore: 'Đừng xoa đầu trước cơn giông.',
   },
   frost: {

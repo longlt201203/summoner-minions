@@ -67,7 +67,7 @@ export const MINIONS: Record<MinionId, MinionDef> = {
   storm: {
     id: 'storm', role: 'elemental', element: 'storm', traits: ['dragon'],
     cost: 225, cooldown: 10, hp: 220, armor: 0,
-    attack: { kind: 'chain', element: 'storm', power: 44, interval: 1.9, windup: 0.4, range: 6, lanes: 'near', hitsAir: true, jumps: 3 },
+    attack: { kind: 'chain', element: 'storm', power: 44, interval: 1.9, windup: 0.4, range: 6, lanes: 'near', hitsAir: true, jumps: 2 },
     visual: { sprite: 'dragon_storm', scale: 1.3, hover: 40 },
   },
   frost: {
