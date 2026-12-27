@@ -42,8 +42,11 @@ export const MUTATION_ORDER = Object.keys(MUTATIONS) as MutationId[];
 /** Every mutant is also tougher. */
 export const MUTANT_HEALTH = 1.2;
 
-/** Mutants in a campaign level: one at first, one more every two levels. */
-export const mutantCount = (levelIndex: number): number => 1 + Math.floor(levelIndex / 2);
+/** Act two starts at this level index. */
+const ACT_TWO = 12;
+/** Mutants in a campaign level: one at first, one more every two levels, then every four in act two. */
+export const mutantCount = (levelIndex: number): number =>
+  levelIndex < ACT_TWO ? 1 + Math.floor(levelIndex / 2) : 6 + Math.floor((levelIndex - ACT_TWO) / 4);
 /** Mutants in an endless wave. The first wave has none. */
 const endlessMutantCount = (waveIndex: number): number => Math.min(6, Math.floor((waveIndex + 2) / 3));
 

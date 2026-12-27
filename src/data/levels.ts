@@ -172,7 +172,7 @@ export const LEVELS: LevelDef[] = [
   },
   // ── Act two: every element leaks out, and most groups arrive infused ──
   {
-    id: 'l13', biome: 'ember', scenery: 'ashenDawn', map: { x: 9, y: 40 }, hpScale: 1.55, startMana: 300, crystals: 45,
+    id: 'l13', biome: 'ember', scenery: 'ashenDawn', map: { x: 9, y: 40 }, hpScale: 1.35, startMana: 300, crystals: 45,
     missions: goals({ counterKills: 12, losses: 2 }),
     waves: [
       wave(of('fire', g('slime', 6, 2.4))),
@@ -183,7 +183,7 @@ export const LEVELS: LevelDef[] = [
     ],
   },
   {
-    id: 'l14', biome: 'ember', scenery: 'thornSunset', map: { x: 17, y: 68 }, hpScale: 1.6, startMana: 300, crystals: 45,
+    id: 'l14', biome: 'ember', scenery: 'thornSunset', map: { x: 17, y: 68 }, hpScale: 1.39, startMana: 300, crystals: 45,
     missions: goals({ reactions: 25, spells: 1 }),
     waves: [
       wave(g('mushroom', 5, 2.6)),
@@ -195,7 +195,7 @@ export const LEVELS: LevelDef[] = [
     ],
   },
   {
-    id: 'l15', biome: 'ember', scenery: 'emberPath', map: { x: 25, y: 36 }, hpScale: 1.66, startMana: 300, crystals: 50,
+    id: 'l15', biome: 'ember', scenery: 'emberPath', map: { x: 25, y: 36 }, hpScale: 1.44, startMana: 300, crystals: 50,
     missions: goals({ wards: 4, kinds: 5 }),
     waves: [
       wave(g('jellySeal', 1), of('fire', g('slime', 8, 1.8))),
@@ -206,7 +206,7 @@ export const LEVELS: LevelDef[] = [
     ],
   },
   {
-    id: 'l16', biome: 'ember', scenery: 'blazingHill', map: { x: 34, y: 62 }, hpScale: 1.72, startMana: 325, crystals: 70,
+    id: 'l16', biome: 'ember', scenery: 'blazingHill', map: { x: 34, y: 62 }, hpScale: 1.5, startMana: 325, crystals: 70,
     missions: goals({ counterKills: 18, barrier: 90 }),
     waves: [
       wave(g('hellhound', 6, 2.4)),
@@ -217,7 +217,7 @@ export const LEVELS: LevelDef[] = [
     ],
   },
   {
-    id: 'l17', biome: 'glacier', scenery: 'frozenPool', map: { x: 42, y: 34 }, hpScale: 1.76, startMana: 325, crystals: 55,
+    id: 'l17', biome: 'glacier', scenery: 'frozenPool', map: { x: 42, y: 34 }, hpScale: 1.53, startMana: 325, crystals: 55,
     missions: goals({ wards: 20, losses: 3 }),
     waves: [
       wave(of('frost', g('slime', 8, 2))),
@@ -228,7 +228,7 @@ export const LEVELS: LevelDef[] = [
     ],
   },
   {
-    id: 'l18', biome: 'glacier', scenery: 'thunderHill', map: { x: 50, y: 64 }, hpScale: 1.82, startMana: 325, crystals: 55,
+    id: 'l18', biome: 'glacier', scenery: 'thunderHill', map: { x: 50, y: 64 }, hpScale: 1.58, startMana: 325, crystals: 55,
     missions: goals({ counterKills: 20, spells: 2 }),
     waves: [
       wave(of('storm', g('slime', 9, 1.6))),
@@ -240,7 +240,7 @@ export const LEVELS: LevelDef[] = [
     ],
   },
   {
-    id: 'l19', biome: 'glacier', scenery: 'mirrorMeadow', map: { x: 58, y: 36 }, hpScale: 1.88, startMana: 350, crystals: 60,
+    id: 'l19', biome: 'glacier', scenery: 'mirrorMeadow', map: { x: 58, y: 36 }, hpScale: 1.64, startMana: 350, crystals: 60,
     missions: goals({ reactions: 40, kinds: 6 }),
     waves: [
       wave(of('frost', g('spider', 6, 2.2)), of('storm', g('slime', 6, 1.8, 4))),
@@ -251,7 +251,7 @@ export const LEVELS: LevelDef[] = [
     ],
   },
   {
-    id: 'l20', biome: 'glacier', scenery: 'stormField', map: { x: 66, y: 66 }, hpScale: 1.92, startMana: 350, crystals: 80,
+    id: 'l20', biome: 'glacier', scenery: 'stormField', map: { x: 66, y: 66 }, hpScale: 1.67, startMana: 350, crystals: 80,
     missions: goals({ counterKills: 22, barrier: 90 }),
     waves: [
       wave(g('bat', 8, 1.6), of('storm', g('spider', 5, 2.2, 3))),
@@ -262,7 +262,7 @@ export const LEVELS: LevelDef[] = [
     ],
   },
   {
-    id: 'l21', biome: 'sky', scenery: 'moonSteps', map: { x: 74, y: 38 }, hpScale: 1.97, startMana: 350, crystals: 65,
+    id: 'l21', biome: 'sky', scenery: 'moonSteps', map: { x: 74, y: 38 }, hpScale: 1.71, startMana: 350, crystals: 65,
     missions: goals({ reactions: 45, losses: 4 }),
     waves: [
       wave(of('light', g('slime', 9, 1.7))),
@@ -273,7 +273,7 @@ export const LEVELS: LevelDef[] = [
     ],
   },
   {
-    id: 'l22', biome: 'sky', scenery: 'shadowPool', map: { x: 81, y: 68 }, hpScale: 2.02, startMana: 350, crystals: 65,
+    id: 'l22', biome: 'sky', scenery: 'shadowPool', map: { x: 81, y: 68 }, hpScale: 1.76, startMana: 350, crystals: 65,
     missions: goals({ wards: 8, spells: 2 }),
     waves: [
       wave(g('bat', 9, 1.5), of('shadow', g('slime', 6, 2, 3))),
@@ -285,7 +285,7 @@ export const LEVELS: LevelDef[] = [
     ],
   },
   {
-    id: 'l23', biome: 'sky', scenery: 'prismMeadow', map: { x: 87, y: 36 }, hpScale: 2.1, startMana: 375, crystals: 80,
+    id: 'l23', biome: 'sky', scenery: 'prismMeadow', map: { x: 87, y: 36 }, hpScale: 1.83, startMana: 375, crystals: 80,
     missions: goals({ counterKills: 30, spells: 1 }),
     waves: [
       wave(of('fire', g('spider', 5, 2.4)), of('frost', g('spider', 5, 2.4, 3))),
@@ -297,7 +297,7 @@ export const LEVELS: LevelDef[] = [
     ],
   },
   {
-    id: 'l24', biome: 'sky', scenery: 'lullabyField', map: { x: 93, y: 64 }, hpScale: 2.15, startMana: 400, crystals: 150,
+    id: 'l24', biome: 'sky', scenery: 'lullabyField', map: { x: 93, y: 64 }, hpScale: 1.87, startMana: 400, crystals: 150,
     missions: goals({ reactions: 50, barrier: 80 }),
     waves: [
       wave(g('jellyEmber', 3, 3.5), g('jellyToxic', 3, 3.5, 2), g('jellyAether', 2, 5, 4)),
