@@ -39,9 +39,8 @@ export const MUTATIONS: Record<MutationId, MutationDef> = {
 };
 export const MUTATION_ORDER = Object.keys(MUTATIONS) as MutationId[];
 
-/** Every mutant is also tougher, and pays more mana. */
+/** Every mutant is also tougher. */
 export const MUTANT_HEALTH = 1.2;
-export const MUTANT_BOUNTY = 2;
 
 /** Mutants in a campaign level: one at first, one more every two levels. */
 export const mutantCount = (levelIndex: number): number => 1 + Math.floor(levelIndex / 2);

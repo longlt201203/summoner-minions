@@ -111,8 +111,6 @@ export interface EnemyDef {
   range: number;
   /** Barrier points lost when it gets through. */
   breach: number;
-  /** Mana granted on defeat. */
-  bounty: number;
   /** Cost in the endless-mode wave budget. */
   threat: number;
   boss?: boolean;

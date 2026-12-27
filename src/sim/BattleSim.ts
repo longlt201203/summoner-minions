@@ -12,7 +12,7 @@ import { affinityOf, ENEMIES, isResisted, isWeak } from '../data/enemies';
 import { endlessHpScale, endlessWave } from '../data/levels';
 import { MINIONS } from '../data/minions';
 import {
-  endlessMutants, MUTANT_BOUNTY, MUTANT_HEALTH, MUTATIONS, planMutants, type Mutant, type MutationDef,
+  endlessMutants, MUTANT_HEALTH, MUTATIONS, planMutants, type Mutant, type MutationDef,
 } from '../data/mutations';
 import type { MissionTally } from '../data/missions';
 import {
@@ -719,8 +719,7 @@ export class BattleSim {
     this.enemies.delete(enemy.id);
     this.stats.kills++;
     this.events.emit('enemyDied', { enemy });
-    const { bounty, split, spores } = enemy.def;
-    if (bounty) this.gainMana(bounty * (enemy.mutation ? MUTANT_BOUNTY : 1), enemy.x, enemy.row);
+    const { split, spores } = enemy.def;
     const { blast } = mutationOf(enemy);
     if (blast) {
       this.events.emit('impact', { x: enemy.x, row: enemy.row, radius: blast.radius, element: enemy.element ?? 'fire' });

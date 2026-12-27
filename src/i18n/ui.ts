@@ -42,7 +42,7 @@ export const T = {
   mutants: (n: number) => `${n} quái vật dị biến ngẫu nhiên`,
   mutantsEndless: 'Quái vật dị biến đông dần theo từng đợt',
   mutations: 'Dị biến',
-  mutationsIntro: 'Bụi tím đọng lại khiến vài quái vật ngẫu nhiên có thêm năng lực, càng về sau càng đông. Chúng nhiều hơn 20% máu, nhưng hạ được sẽ nhận gấp đôi ma lực.',
+  mutationsIntro: 'Bụi tím đọng lại khiến vài quái vật ngẫu nhiên có thêm năng lực, càng về sau càng đông. Chúng cũng nhiều hơn 20% máu.',
   dodged: 'Né!',
   missions: 'Nhiệm vụ',
   missionReward: (n: number) => `+${n} tinh thạch mỗi nhiệm vụ`,
