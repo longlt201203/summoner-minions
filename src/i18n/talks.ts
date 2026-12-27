@@ -1,6 +1,6 @@
 import type { MinionId } from '../core/types';
 import type { TouchSpot } from '../data/bond';
-import { an, mun, type DialogueLine } from './dialogues';
+import { an, bong, mun, type DialogueLine } from './dialogues';
 
 /**
  * Conversations with Nguyệt An. She calls the player "bạn" and herself "mình"; with Mun it is "cậu" and "tớ".
@@ -102,6 +102,69 @@ export const TALKS: Talk[] = [
       { text: 'Ngủ một giấc thật dài', reply: [an('joy', 'Hội Ngủ Nướng muôn năm!'), mun('Tớ giữ chỗ gần cửa sổ.')] },
       { text: 'Mở tiệc cho cả làng', reply: [an('happy', 'Có đèn lồng, có bánh, có Phượng Hoàng thắp nến! Bạn ngồi cạnh mình nhé.')] },
       { text: 'Đi xem phía bên kia vực thẳm', reply: [an('alert', 'Bên kia vực thẳm…'), an('smile', 'Bạn biết không, mình cũng đang nghĩ y như vậy.')] },
+    ],
+  },
+  {
+    id: 'breadguest', title: 'Vị khách trong rổ bánh', bond: 1, after: 'l13',
+    lines: [
+      bong('Chào bạn của chị An! Bống để dành cho bạn nửa cái bánh nè.', 'happy'),
+      an('joy', 'Bạn thấy chưa? Hôm qua nó còn định trả lại cả vỏ bánh cho bác Lúa cơ!'),
+      an('worried', 'Nhưng có người trong làng vẫn còn sợ Bống. Mình nên làm gì nhỉ?'),
+    ],
+    choices: [
+      { text: 'Để Bống tự đến chào từng nhà', reply: [bong('Bống sẽ gõ cửa thật nhẹ. Bằng tua mềm nhất luôn.'), an('gentle', 'Còn mình sẽ đứng ngay phía sau em ấy.')] },
+      { text: 'Mở một bữa trà cho mọi người', reply: [an('happy', 'Trà hoa cúc và bánh nóng! Khó ai giận nổi khi miệng đang đầy bánh.')] },
+      { text: 'Cho mọi người thêm thời gian', reply: [an('gentle', 'Ừ. Hồi đầu mình cũng sợ mà. Tụi mình cứ kiên nhẫn thôi.')] },
+    ],
+  },
+  {
+    id: 'hound', title: 'Bữa tối có thêm một chỗ', bond: 1, after: 'l16',
+    lines: [
+      an('smile', 'Khuyển Vương nằm vừa khít trước lò sưởi nhà mình. Nói đúng hơn, nó chính là lò sưởi.'),
+      mun('Nó chiếm chỗ của tớ. Ấm thật, nhưng vẫn là chiếm chỗ.'),
+      an('happy', 'Mình muốn đặt cho nó một cái tên ở nhà. Bạn chọn giúp mình nhé?'),
+    ],
+    choices: [
+      { text: 'Than', reply: [an('joy', 'Than! Ngắn gọn, ấm áp. Nó vẫy đuôi kìa, coi chừng tấm thảm!')] },
+      { text: 'Bữa Tối', reply: [an('gentle', 'Để nhớ dòng chữ trên vòng cổ… Mình thích lắm.'), mun('Gọi "Bữa Tối ơi" thì tớ cũng chạy ra mất.')] },
+      { text: 'Mun Lớn', reply: [mun('Không.', 'joy'), an('joy', 'Ha ha! Mặt cậu ấy kìa!')] },
+    ],
+  },
+  {
+    id: 'mirror', title: 'Người trong gương hồ', bond: 1, after: 'l19',
+    lines: [
+      an('serious', 'Mình cứ nghĩ mãi về người trong gương hồ. Mun thì cứ nhắc đến là lại đi rửa mặt.'),
+      an('worried', 'Mình nên hỏi cho ra, hay chờ cậu ấy tự kể?'),
+    ],
+    choices: [
+      { text: 'Chờ Mun sẵn sàng', reply: [mun('…Cảm ơn.', 'gentle'), an('gentle', 'Mình có nghe thấy gì đâu nha, Mun.')] },
+      { text: 'Hỏi thẳng luôn', reply: [an('alert', 'Mun! Ngài ấy là người thế nào?'), mun('Hay cười. Vụng về. Tốt quá mức cần thiết. Tớ có gu cả đấy.', 'gentle')] },
+      { text: 'Dụ bằng cá khô', reply: [mun('Tớ không bán bí mật lấy cá. …Mấy con?', 'joy'), an('joy', 'Hóa ra dễ thế!')] },
+    ],
+  },
+  {
+    id: 'shadow', title: 'Làm bạn với bóng tối', bond: 1, after: 'l22',
+    lines: [
+      an('gentle', 'Tối qua mình thử tắt hết đèn để ngồi với Ảnh Long một lúc.'),
+      an('smile', 'Hóa ra trong bóng tối, mình nghe được nhiều thứ hơn. Tiếng dế này, tiếng Mun ngáy này.'),
+      mun('Tớ không ngáy.'),
+    ],
+    choices: [
+      { text: 'Mình cũng thích những lúc yên tĩnh', reply: [an('gentle', 'Vậy hôm nào bạn qua, tụi mình cùng ngồi im lặng nhé. Kiểu im lặng dễ chịu ấy.')] },
+      { text: 'Mình vẫn hơi sợ tối', reply: [an('happy', 'Để mình nhờ một bé Đốm Linh theo bạn về. Bé này sáng vừa đủ thôi, không chói đâu.')] },
+    ],
+  },
+  {
+    id: 'lullaby', title: 'Bài hát ru của biển', bond: 1, after: 'l24',
+    lines: [
+      an('gentle', 'Vậy ra bài hát ru của bà là do biển dạy cho thung lũng. Đi một vòng xa như thế rồi mới tới mình.'),
+      bong('Mẹ Bống bảo chị hát hơi lệch, nhưng mà ấm.', 'joy'),
+      an('smile', 'Bạn có muốn gửi bài hát này đi tiếp không? Bạn sẽ hát cho ai nghe?'),
+    ],
+    choices: [
+      { text: 'Cho gia đình mình', reply: [an('gentle', 'Chắc họ sẽ thích lắm. Hát lệch cũng không sao đâu, có kinh nghiệm cả rồi.')] },
+      { text: 'Cho một người đang đi lạc', reply: [an('shocked', '…'), an('gentle', 'Vậy là lại có thêm một con đường ánh sáng nữa rồi. Cảm ơn bạn.')] },
+      { text: 'Cho bốn mươi ba con vịt', reply: [an('joy', 'Chúng sẽ hát theo mất!'), mun('Tớ dọn sang nhà Bống đây.', 'joy')] },
     ],
   },
   // ── Friendship 2 ──

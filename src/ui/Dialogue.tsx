@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'preact/hooks';
 import { playSfx } from '../audio/sfx';
-import { CAT, HERO } from '../i18n/content';
+import { SPEAKER_TEXT } from '../i18n/content';
 import { T } from '../i18n/ui';
 import { dialogue } from '../state/store';
-import { Button } from './common';
+import { Button, SpeakerName } from './common';
 import { TypedLine, useTyping } from './typing';
 
 export function Dialogue() {
@@ -25,17 +25,14 @@ export function Dialogue() {
   };
 
   return (
-    <div class="dialogue" role="dialog" aria-modal="true" aria-label={line.speaker === 'hero' ? HERO : CAT}>
+    <div class="dialogue" role="dialog" aria-modal="true" aria-label={SPEAKER_TEXT[line.speaker]}>
       <img
         class={line.speaker === 'hero' ? 'speaking' : ''}
         src={`${import.meta.env.BASE_URL}main-character/${line.face}.png`}
         alt=""
       />
       <button type="button" class="speech sheet" onClick={advance} autofocus>
-        <span class="speaker">
-          {line.speaker === 'cat' && <span class="face face-cat" aria-hidden="true" />}
-          {line.speaker === 'hero' ? HERO : CAT}
-        </span>
+        <SpeakerName id={line.speaker} />
         <TypedLine text={line.text} shown={shown} />
         <span class="advance">{T.next}</span>
       </button>

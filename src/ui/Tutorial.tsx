@@ -2,7 +2,7 @@ import { computed, signal, useSignalEffect } from '@preact/signals';
 import type { MinionId } from '../core/types';
 import { T } from '../i18n/ui';
 import { hud, patchSave, save, screen } from '../state/store';
-import { Button } from './common';
+import { Button, Face } from './common';
 
 type Step = keyof typeof T.tutorial;
 
@@ -18,6 +18,8 @@ const step = computed<Step | null>(() => {
   return inspected.value ? 'finish' : 'inspect';
 });
 
+export const tutorialOpen = computed(() => step.value !== null);
+
 /** Card the tutorial wants the player to notice. */
 export const tutorialTarget = computed<MinionId | null>(() =>
   step.value === 'pickWisp' ? 'wisp' : step.value === 'pickKitsune' ? 'kitsune' : null);
@@ -31,7 +33,7 @@ export function Tutorial({ levelId }: { levelId: string }) {
   if (levelId !== 'l1' || !current) return null;
   return (
     <div class="tutorial" role="status">
-      <span class="face face-cat" aria-hidden="true" />
+      <Face id="cat" />
       <p>{T.tutorial[current]}</p>
       <Button kind="quiet" onClick={() => patchSave({ tutorialDone: true })}>{current === 'finish' ? T.close : T.skip}</Button>
     </div>

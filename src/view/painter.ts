@@ -3,8 +3,10 @@ import {
   BOARD_X, BOARD_Y, COLS, RENDER_SCALE, ROWS, STAGE_H, STAGE_W, TILE_H, TILE_W,
 } from '../core/constants';
 import { createRng, type Rng } from '../core/rng';
-import type { BiomeId } from '../core/types';
+import type { BiomeId, ElementId } from '../core/types';
+import { ELEMENT_ORDER, ELEMENTS } from '../data/elements';
 import { sceneryKey, type SceneryId } from '../data/scenery';
+import { ELEMENT_ICON, iconSvg } from '../ui/icons';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -30,6 +32,18 @@ const PALETTES: Record<BiomeId, Palette> = {
   abyss: {
     ground: ['#2f2c57', '#1b1a3a'], tile: ['#4b4780', '#423e74'], tileEdge: '#29264f',
     blade: ['#6a5fb0', '#7f74c9', '#2f2b5c'], bloom: ['#8ef0ff', '#ff9ae8', '#c5a4ff'], mist: '#b26bff',
+  },
+  ember: {
+    ground: ['#5a3a34', '#332026'], tile: ['#7a5546', '#6e4b40'], tileEdge: '#4a2c2a',
+    blade: ['#b07a4e', '#c9925a', '#5a3a34'], bloom: ['#ffb35c', '#ff8a5c', '#ffe08a'], mist: '#ff8a4f',
+  },
+  glacier: {
+    ground: ['#35597a', '#1f3552'], tile: ['#5583a3', '#4b7796'], tileEdge: '#2c4d6b',
+    blade: ['#8fc0d8', '#b4dcec', '#3a6483'], bloom: ['#e9fbff', '#bcd4ff', '#fff3a8'], mist: '#a8dcff',
+  },
+  sky: {
+    ground: ['#4a3f74', '#2a2450'], tile: ['#6f63a0', '#645892'], tileEdge: '#3d3468',
+    blade: ['#9c8fd0', '#b9aee6', '#4a3f74'], bloom: ['#fff0b8', '#ffc4e6', '#bfe6ff'], mist: '#ffdf9a',
   },
 };
 
@@ -169,6 +183,8 @@ export function paintBattlefield(scene: Phaser.Scene, biome: BiomeId, scenery: S
   return key;
 }
 
+export const elementBadgeKey = (element: ElementId): string => `fx/element/${element}`;
+
 /** Small white textures that effects tint at runtime. */
 export function paintEffects(scene: Phaser.Scene): void {
   const make = (key: string, size: number, paint: (ctx: Ctx, c: number) => void) => {
@@ -238,6 +254,27 @@ export function paintEffects(scene: Phaser.Scene): void {
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, c * 2, c * 2);
   });
+  // Element badges keep their own colors: a dark coin, a colored rim and the interface's glyph.
+  for (const id of ELEMENT_ORDER) {
+    make(elementBadgeKey(id), 64, (ctx, c) => {
+      const { css } = ELEMENTS[id];
+      ctx.fillStyle = '#0d0f2e';
+      ctx.strokeStyle = css;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(c, c, c - 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // game-icons draws every glyph as one path in a 512-unit box.
+      const glyph = /\sd="([^"]+)"/.exec(iconSvg(ELEMENT_ICON[id]))?.[1];
+      if (!glyph) return;
+      const size = c * 1.2;
+      ctx.translate(c - size / 2, c - size / 2);
+      ctx.scale(size / 512, size / 512);
+      ctx.fillStyle = css;
+      ctx.fill(new Path2D(glyph));
+    });
+  }
   make('fx/circle', 256, (ctx, c) => {
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 4;

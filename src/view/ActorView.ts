@@ -1,11 +1,17 @@
 import Phaser from 'phaser';
-import type { StatusId, VisualDef } from '../core/types';
+import type { ElementId, StatusId, VisualDef } from '../core/types';
+import { ELEMENTS } from '../data/elements';
+import { isResisted, isWeak } from '../data/enemies';
 import { animKey, spriteDef, type AnimName, type SpriteDef } from '../data/sprites';
+import { elementBadgeKey } from './painter';
 
 const STATUS_TINT: [StatusId, number][] = [
   ['freeze', 0x7cc8ff], ['stun', 0xb8b2c8], ['burn', 0xffa27a], ['poison', 0xb0f08a], ['chill', 0xb6e2ff], ['weaken', 0xd9c3ff],
 ];
 const FLASH_MS = 70;
+const BADGE_SIZE = 22;
+/** How far an infusion pulls the sprite toward its element's color. */
+const INFUSION_TINT = 0.6;
 
 /** Sprite, ground shadow and health bar for one combatant. */
 export class ActorView {
@@ -19,7 +25,10 @@ export class ActorView {
   private readonly barBack: Phaser.GameObjects.Rectangle;
   private readonly barFill: Phaser.GameObjects.Rectangle;
   private readonly barWidth: number;
-  private readonly baseTint: number;
+  private baseTint: number;
+  private badge: Phaser.GameObjects.Image | null = null;
+  private badgeElement: ElementId | null = null;
+  private ward: { bubble: Phaser.GameObjects.Image; bar: Phaser.GameObjects.Rectangle } | null = null;
   private flashUntil = 0;
   private tintState = -1;
   /** True while the last one-shot must stay on its final frame. */
@@ -87,6 +96,53 @@ export class ActorView {
     this.barFill.setVisible(visible).setDisplaySize(Math.max(1, this.barWidth * ratio), 4);
   }
 
+  /** Shows the enemy's element beside its health bar; infusions also dye the body. */
+  setElement(element: ElementId | null, dye: boolean): void {
+    if (element === this.badgeElement) return;
+    this.badgeElement = element;
+    this.badge?.destroy();
+    this.badge = null;
+    if (!element) return;
+    this.badge = this.container.scene.add
+      .image(-this.barWidth / 2 - 13, this.topY, elementBadgeKey(element)).setDisplaySize(BADGE_SIZE, BADGE_SIZE);
+    this.container.add(this.badge);
+    if (dye) {
+      const { ValueToColor, Interpolate, GetColor } = Phaser.Display.Color;
+      const mixed = Interpolate.ColorWithColor(ValueToColor(0xffffff), ValueToColor(ELEMENTS[element].color), 100, INFUSION_TINT * 100);
+      this.baseTint = GetColor(mixed.r, mixed.g, mixed.b);
+    }
+  }
+
+  /** Swells the badge when the attack being aimed is strong here, and fades it when it is not. */
+  setMatchup(multiplier: number | null): void {
+    if (!this.badge) return;
+    const weak = multiplier !== null && isWeak(multiplier);
+    const size = weak ? BADGE_SIZE * 1.6 : BADGE_SIZE;
+    this.badge.setDisplaySize(size, size).setAlpha(multiplier !== null && isResisted(multiplier) ? 0.4 : 1);
+  }
+
+  /** Elemental shield: a colored bubble and a bar above the health bar. */
+  setWard(ward: { element: ElementId; hp: number; max: number } | null): void {
+    if (!ward) {
+      this.ward?.bubble.destroy();
+      this.ward?.bar.destroy();
+      this.ward = null;
+      return;
+    }
+    const { color } = ELEMENTS[ward.element];
+    if (!this.ward) {
+      const { scene } = this.container;
+      const height = Math.max(64, -this.topY * 1.15);
+      const bubble = scene.add
+        .image(0, this.topY / 2, 'fx/ring').setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.7).setDisplaySize(height * 1.05, height);
+      const bar = scene.add.rectangle(-this.barWidth / 2, this.topY - 8, this.barWidth, 5, 0xffffff).setOrigin(0, 0.5);
+      this.container.add([bubble, bar]);
+      this.ward = { bubble, bar };
+    }
+    this.ward.bubble.setTint(color);
+    this.ward.bar.setFillStyle(color).setDisplaySize(Math.max(1, (this.barWidth * ward.hp) / ward.max), 5);
+  }
+
   flash(now: number): void {
     this.flashUntil = now + FLASH_MS;
   }
@@ -113,6 +169,8 @@ export class ActorView {
   /** Plays the death animation (or a fade for sprites without one), then destroys the view. */
   die(scene: Phaser.Scene): void {
     this.setHealth(0);
+    this.setWard(null);
+    this.badge?.setVisible(false);
     this.updateTint(Infinity, new Map());
     this.setFrozen(false);
     this.held = true;

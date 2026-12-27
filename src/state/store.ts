@@ -1,8 +1,8 @@
 import { computed, effect, signal } from '@preact/signals';
-import type { EnemyId, MinionId, SpellId, TalentId, TraitId } from '../core/types';
+import type { ElementId, EnemyId, Foe, MinionId, MissionDef, SpellId, TalentId, TargetPriority, TraitId } from '../core/types';
 import { MAX_LOADOUT, MAX_MINION_LEVEL } from '../core/constants';
 import {
-  freshSave, loadSave, minionLevel, talentLevels, unlockedMinions, unlockedSpells, writeSave, type SaveData, type Settings,
+  freshSave, isAllUnlocked, loadSave, minionLevel, talentLevels, unlockAll, unlockedMinions, unlockedSpells, writeSave, type SaveData, type Settings,
 } from '../core/save';
 import { LEVEL_COST } from '../data/minions';
 import { TALENTS } from '../data/spells';
@@ -38,6 +38,11 @@ export const patchSettings = (patch: Partial<Settings>): void =>
 /** Clears progress but keeps the player's settings. */
 export const resetProgress = (): void => {
   save.value = { ...freshSave(), settings: save.value.settings };
+};
+
+export const allUnlocked = computed(() => isAllUnlocked(save.value));
+export const unlockEverything = (): void => {
+  save.value = unlockAll(save.value);
 };
 
 export const minions = computed(() => unlockedMinions(save.value));
@@ -98,9 +103,30 @@ export interface UnitPanel {
   bonusPercent: number;
   upgradeCost: number | null;
   refund: number;
-  priority: 'first' | 'strongest' | 'weakest';
+  priority: TargetPriority;
   x: number;
   y: number;
+}
+
+export interface EnemyPanel {
+  id: number;
+  enemy: EnemyId;
+  element: ElementId | null;
+  infused: boolean;
+  hp: number;
+  maxHp: number;
+  ward: ElementId | null;
+  wardHp: number;
+}
+
+
+export interface MissionStatus {
+  mission: MissionDef;
+  /** Current count, as the mission's kind measures it. */
+  value: number;
+  met: boolean;
+  /** Paid in an earlier battle. */
+  claimed: boolean;
 }
 
 export interface BattleResult {
@@ -118,6 +144,7 @@ export interface BattleResult {
   mvp: MinionId | null;
   unlockedMinion: MinionId | null;
   unlockedSpell: SpellId | null;
+  missions: MissionStatus[];
 }
 
 /** Written by the battle scene every frame; signals only notify when a value changes. */
@@ -138,6 +165,11 @@ export const hud = {
   selectedCard: signal<MinionId | null>(null),
   selectedSpell: signal<SpellId | null>(null),
   unit: signal<UnitPanel | null>(null),
+  enemy: signal<EnemyPanel | null>(null),
+  /** What the next wave brings; empty after the last one. */
+  nextFoes: signal<Foe[]>([]),
+  /** Snapshot taken when the battle is paused. */
+  missions: signal<MissionStatus[]>([]),
   summonCount: signal(0),
   result: signal<BattleResult | null>(null),
 };
@@ -170,6 +202,9 @@ export function resetHud(): void {
   hud.selectedCard.value = null;
   hud.selectedSpell.value = null;
   hud.unit.value = null;
+  hud.enemy.value = null;
+  hud.nextFoes.value = [];
+  hud.missions.value = [];
   hud.result.value = null;
   hud.paused.value = false;
   hud.summonCount.value = 0;

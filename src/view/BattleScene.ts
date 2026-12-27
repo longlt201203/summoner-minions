@@ -4,12 +4,13 @@ import { setMood } from '../audio/music';
 import {
   BOARD_X, BOARD_Y, COLS, RENDER_SCALE, ROWS, STAGE_H, STAGE_W, stageToTile, TILE_H, TILE_W, toBodyY, toStageX, toStageY,
 } from '../core/constants';
-import type { AttackDef, MinionId, SpellId } from '../core/types';
+import type { AttackDef, ElementId, MinionId, SpellId } from '../core/types';
 import { ELEMENTS, REACTIONS } from '../data/elements';
+import { foesIn } from '../data/levels';
 import { levelMultiplier, MINIONS, STAR_MULTIPLIER } from '../data/minions';
 import { sceneryFile, sceneryKey } from '../data/scenery';
 import { SPELLS } from '../data/spells';
-import { ENEMY_TEXT, REACTION_TEXT } from '../i18n/content';
+import { ELEMENT_TEXT, ENEMY_TEXT, REACTION_TEXT } from '../i18n/content';
 import type { Expression } from '../i18n/dialogues';
 import { T } from '../i18n/ui';
 import type { BattleSim } from '../sim/BattleSim';
@@ -27,6 +28,8 @@ const WITCH_Y = 572;
 const WITCH_SCALE = 0.3;
 const BARRIER_X = BOARD_X - 10;
 const VOICE_GAP_MS = 130;
+/** Stage pixels around an enemy's body that count as tapping it. */
+const ENEMY_TAP_RADIUS = 62;
 
 export interface BattleSceneData {
   sim: BattleSim;
@@ -51,6 +54,7 @@ export class BattleScene extends Phaser.Scene {
   private reachOverlay!: Phaser.GameObjects.Graphics;
   private cursor!: Phaser.GameObjects.Rectangle;
   private spellCursor!: Phaser.GameObjects.Image;
+  private enemyCursor!: Phaser.GameObjects.Image;
   private ghost: Phaser.GameObjects.Sprite | null = null;
   private ghostId: MinionId | null = null;
   private pointer = { x: -1, y: -1 };
@@ -58,6 +62,9 @@ export class BattleScene extends Phaser.Scene {
   private expressionUntil = 0;
   private lastVoice = 0;
   private selectedUnitId = 0;
+  private selectedEnemyId = 0;
+  /** Index of the wave last written to `hud.nextFoes`. */
+  private previewed = -1;
   private ended = false;
 
   constructor() {
@@ -75,6 +82,8 @@ export class BattleScene extends Phaser.Scene {
     this.overlayKey = '';
     this.expressionUntil = 0;
     this.selectedUnitId = 0;
+    this.selectedEnemyId = 0;
+    this.previewed = -1;
     this.ended = false;
     this.pointer = { x: -1, y: -1 };
   }
@@ -104,6 +113,10 @@ export class BattleScene extends Phaser.Scene {
     this.spellCursor = this.add
       .image(0, 0, 'fx/circle').setTint(ELEMENTS.fire.color).setBlendMode(Phaser.BlendModes.ADD)
       .setDepth(DEPTH.cursor).setVisible(false);
+
+    this.enemyCursor = this.add
+      .image(0, 0, 'fx/circle').setTint(0xffdf95).setBlendMode(Phaser.BlendModes.ADD)
+      .setDepth(DEPTH.cursor).setDisplaySize(112, 42).setVisible(false);
 
     this.createWitch();
     this.barrier = this.add
@@ -176,8 +189,31 @@ export class BattleScene extends Phaser.Scene {
       // Tapping an occupied tile switches to inspecting that minion.
       hud.selectedCard.value = null;
     }
-    this.selectUnit(tile ? this.sim.unitAt(tile.row, tile.col) : null);
+    const unit = tile ? this.sim.unitAt(tile.row, tile.col) : null;
+    // A tile can hold a minion and the enemy biting it, so the closer body wins.
+    const enemy = this.enemyNear(this.pointer.x, this.pointer.y, unit);
+    if (enemy) this.selectEnemy(enemy);
+    else this.selectUnit(unit);
     return false;
+  }
+
+  private enemyNear(x: number, y: number, unit: Unit | null): Enemy | null {
+    let best: Enemy | null = null;
+    let reach = unit ? Math.min(ENEMY_TAP_RADIUS, Math.hypot(toStageX(unit.x) - x, toBodyY(unit.row) - y)) : ENEMY_TAP_RADIUS;
+    for (const enemy of this.sim.enemies.values()) {
+      const distance = Math.hypot(toStageX(enemy.x) - x, toBodyY(enemy.row) - y);
+      if (distance >= reach) continue;
+      best = enemy;
+      reach = distance;
+    }
+    return best;
+  }
+
+  private selectEnemy(enemy: Enemy): void {
+    if (enemy.id !== this.selectedEnemyId) playSfx('tap');
+    this.selectedUnitId = 0;
+    this.selectedEnemyId = enemy.id;
+    this.syncHud();
   }
 
   castInstant(spell: SpellId): void {
@@ -187,6 +223,7 @@ export class BattleScene extends Phaser.Scene {
   selectUnit(unit: Unit | null): void {
     if (unit && unit.id !== this.selectedUnitId) playSfx('tap');
     this.selectedUnitId = unit?.id ?? 0;
+    this.selectedEnemyId = 0;
     this.syncHud();
   }
 
@@ -268,9 +305,10 @@ export class BattleScene extends Phaser.Scene {
       this.setExpression('happy', 900);
     });
     events.on('unitAttack', ({ unit, windup }) => this.unitViews.get(unit.id)?.actor.act('attack', windup));
-    events.on('unitHit', ({ unit, amount }) => {
+    events.on('unitHit', ({ unit, amount, tone }) => {
       this.unitViews.get(unit.id)?.actor.flash(this.time.now);
-      fx.number(toStageX(unit.x), toBodyY(unit.row) - 10, amount, '#ff9a9a', 14);
+      const [color, size] = tone === 'weak' ? ['#ff5f6e', 20] as const : tone === 'resist' ? ['#c9a9b4', 12] as const : ['#ff9a9a', 14] as const;
+      fx.number(toStageX(unit.x), toBodyY(unit.row) - 10, amount, color, size);
       playSfx('hit', 90);
     });
     events.on('unitHeal', ({ unit, amount }) => {
@@ -350,6 +388,26 @@ export class BattleScene extends Phaser.Scene {
       fx.ring(toStageX(enemy.x), toBodyY(enemy.row), 70, 0xff5a4a);
       fx.burst('fire', toStageX(enemy.x), toBodyY(enemy.row), 14);
     });
+    events.on('wardRaised', ({ enemy }) => {
+      if (!enemy.ward) return;
+      fx.ring(toStageX(enemy.x), toBodyY(enemy.row), 60, ELEMENTS[enemy.ward.element].color, 420);
+    });
+    events.on('wardBroken', ({ enemy, element }) => {
+      const x = toStageX(enemy.x);
+      const y = toBodyY(enemy.row);
+      this.enemyViews.get(enemy.id)?.setWard(null);
+      fx.ring(x, y, 92, ELEMENTS[element].color, 460);
+      fx.burst(element, x, y, 20);
+      fx.text(x, y - 50, T.wardBroken, ELEMENTS[element].css, 20, 900);
+      playSfx('shatter', 90);
+    });
+    events.on('attuned', ({ enemy, element }) => {
+      showBanner(T.attuned(ENEMY_TEXT[enemy.def.id].name, ELEMENT_TEXT[element]), 'boss');
+      fx.ring(toStageX(enemy.x), toBodyY(enemy.row), 220, ELEMENTS[element].color, 760);
+      fx.burst(element, toStageX(enemy.x), toBodyY(enemy.row), 34);
+      playElement(element);
+      this.setExpression('alert', 1400);
+    });
     events.on('breach', ({ enemy, damage }) => {
       const view = this.enemyViews.get(enemy.id);
       this.enemyViews.delete(enemy.id);
@@ -400,7 +458,8 @@ export class BattleScene extends Phaser.Scene {
       fx.burst('shadow', toStageX(x), toBodyY(row), 26);
     });
     events.on('shockwave', ({ enemy, radius }) => {
-      this.enemyViews.get(enemy.id)?.act(enemy.def.id === 'bossVoid' ? 'shockwave' : 'attack');
+      const actor = this.enemyViews.get(enemy.id);
+      actor?.act(actor.def.anims.shockwave ? 'shockwave' : 'attack');
       fx.ring(toStageX(enemy.x), toBodyY(enemy.row), radius * TILE_W, 0xffb08a, 620);
       this.shake(0.007, 260);
       playSfx('breach');
@@ -454,6 +513,7 @@ export class BattleScene extends Phaser.Scene {
     hud.selectedCard.value = null;
     hud.selectedSpell.value = null;
     this.selectedUnitId = 0;
+    this.selectedEnemyId = 0;
     this.setExpression(won ? 'joy' : 'worried', 60_000);
     playSfx(won ? 'win' : 'lose');
     if (won) {
@@ -494,6 +554,22 @@ export class BattleScene extends Phaser.Scene {
     });
     actor.container.setPosition(toStageX(enemy.x), toStageY(enemy.row)).setDepth(DEPTH.actors + enemy.row * 8 + 4);
     this.enemyViews.set(enemy.id, actor);
+    this.dressEnemy(enemy, actor);
+  }
+
+  private dressEnemy(enemy: Enemy, actor: ActorView): void {
+    // Bosses that change element are dyed too, so the shift reads across the board.
+    actor.setElement(enemy.element, enemy.infused || !!enemy.def.attune);
+    actor.setWard(enemy.ward);
+  }
+
+  /** Element the player is about to attack with: the spell or card in hand, or the inspected minion. */
+  private aimedElement(): ElementId | null {
+    const spell = hud.selectedSpell.value;
+    if (spell) return SPELLS[spell].element;
+    const card = hud.selectedCard.value;
+    const attack = card ? MINIONS[card].attack : this.sim.units.get(this.selectedUnitId)?.attack;
+    return !attack || attack.kind === 'mana' || attack.kind === 'heal' ? null : attack.element;
   }
 
   private updateUnits(time: number): void {
@@ -514,11 +590,17 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private updateEnemies(time: number): void {
+    const aimed = this.aimedElement();
+    const selected = this.sim.enemies.get(this.selectedEnemyId);
+    this.enemyCursor.setVisible(!!selected);
+    if (selected) this.enemyCursor.setPosition(toStageX(selected.x), toStageY(selected.row));
     for (const enemy of this.sim.enemies.values()) {
       const actor = this.enemyViews.get(enemy.id);
       if (!actor) continue;
       actor.container.x = toStageX(enemy.x);
       actor.setHealth(enemy.hp / enemy.maxHp);
+      this.dressEnemy(enemy, actor);
+      actor.setMatchup(aimed && this.sim.affinityTo(enemy, aimed));
       actor.updateTint(time, enemy.statuses);
       actor.setFrozen(enemy.statuses.has('freeze') || enemy.statuses.has('stun'));
     }
@@ -642,6 +724,13 @@ export class BattleScene extends Phaser.Scene {
     for (const [id, left] of sim.spellCooldowns) cooldowns[id] = quantize(left / SPELLS[id].cooldown);
     if (!sameRecord(cooldowns, hud.cooldowns.value)) hud.cooldowns.value = cooldowns;
 
+    if (this.previewed !== sim.waveIndex + 1) {
+      this.previewed = sim.waveIndex + 1;
+      const next = sim.waveAt(this.previewed);
+      hud.nextFoes.value = next ? foesIn([next]) : [];
+    }
+    this.syncEnemyPanel();
+
     const unit = sim.units.get(this.selectedUnitId);
     const previous = hud.unit.value;
     if (!unit) {
@@ -658,6 +747,20 @@ export class BattleScene extends Phaser.Scene {
       priority: unit.priority, x: toStageX(unit.x), y: BOARD_Y + unit.row * TILE_H,
     };
     if (!previous || !sameRecord(next, previous)) hud.unit.value = next;
+  }
+
+  private syncEnemyPanel(): void {
+    const enemy = this.sim.enemies.get(this.selectedEnemyId);
+    const previous = hud.enemy.value;
+    if (!enemy) {
+      if (previous) hud.enemy.value = null;
+      return;
+    }
+    const next = {
+      id: enemy.id, enemy: enemy.def.id, element: enemy.element, infused: enemy.infused,
+      hp: Math.ceil(enemy.hp), maxHp: enemy.maxHp, ward: enemy.ward?.element ?? null, wardHp: Math.ceil(enemy.ward?.hp ?? 0),
+    };
+    if (!previous || !sameRecord(next, previous)) hud.enemy.value = next;
   }
 }
 

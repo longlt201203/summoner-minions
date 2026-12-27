@@ -1,31 +1,33 @@
 import { signal } from '@preact/signals';
 import type { JSX } from 'preact';
-import type { ElementId, EnemyId, MinionId } from '../core/types';
-import { ELEMENTS, REACTIONS, TRAITS } from '../data/elements';
-import { ENEMIES, ENEMY_ORDER } from '../data/enemies';
+import type { EnemyId, MinionId } from '../core/types';
+import { ELEMENT_ORDER, ELEMENTS, OVERCOMES, REACTIONS, TRAITS } from '../data/elements';
+import { affinityOf, ENEMIES, ENEMY_ORDER, isResisted, isWeak } from '../data/enemies';
+import { actOf, ACTS, LEVELS } from '../data/levels';
 import { MINION_ORDER, MINIONS } from '../data/minions';
 import { SPELL_ORDER, SPELLS } from '../data/spells';
-import { openMenu } from '../game';
+import { openMenu, replayStory } from '../game';
 import {
-  CAT, ELEMENT_TEXT, ENEMY_TEXT, HERO, MINION_TEXT, REACTION_TEXT, ROLE_TEXT, SPELL_TEXT, TRAIT_TEXT,
+  ACT_TEXT, ELEMENT_TEXT, ENEMY_TEXT, INFUSION_TEXT, LEVEL_TEXT, MINION_TEXT, REACTION_TEXT, ROLE_TEXT, SPEAKER_TEXT,
+  SPELL_TEXT, TRAIT_TEXT,
 } from '../i18n/content';
+import { INTRO, OUTRO } from '../i18n/dialogues';
 import { CHARACTER_LORE, ENEMY_LORE, MINION_STORY, type CharacterId } from '../i18n/lore';
 import { T } from '../i18n/ui';
 import { bondLevel } from '../state/bond';
 import { minions, save } from '../state/store';
 import { playSfx } from '../audio/sfx';
-import { ElementTag, EnemyIcon, MinionIcon, Page, SpellArt } from './common';
+import { Button, ElementTag, EnemyIcon, Face, MinionIcon, Page, SpellArt } from './common';
 import { ELEMENT_ICON, Icon, ROLE_ICON, TRAIT_ICON } from './icons';
 
-type Tab = 'characters' | 'minions' | 'enemies' | 'reactions' | 'synergies' | 'spells';
-const TABS: Tab[] = ['characters', 'minions', 'enemies', 'reactions', 'synergies', 'spells'];
+type Tab = 'characters' | 'journal' | 'minions' | 'enemies' | 'elements' | 'reactions' | 'synergies' | 'spells';
+const TABS: Tab[] = ['characters', 'journal', 'minions', 'enemies', 'elements', 'reactions', 'synergies', 'spells'];
 
 const tab = signal<Tab>('minions');
 const minionId = signal<MinionId>('kitsune');
 const enemyId = signal<EnemyId>('slime');
 const characterId = signal<CharacterId>('hero');
 
-const CHARACTER_NAME: Record<CharacterId, string> = { hero: HERO, cat: CAT };
 
 export function openCharacterLore(): void {
   tab.value = 'characters';
@@ -33,24 +35,29 @@ export function openCharacterLore(): void {
 }
 
 function Characters() {
-  const id = characterId.value;
+  // Characters met later in the story stay hidden until then.
+  const met = (Object.keys(CHARACTER_LORE) as CharacterId[]).filter((other) => {
+    const { after } = CHARACTER_LORE[other];
+    return !after || (save.value.stars[after] ?? 0) > 0;
+  });
+  const id = met.includes(characterId.value) ? characterId.value : 'hero';
   const lore = CHARACTER_LORE[id];
   return (
     <div class="entry-layout">
       <ul class="cast">
-        {(Object.keys(CHARACTER_LORE) as CharacterId[]).map((other) => (
+        {met.map((other) => (
           <li key={other}>
             <button type="button" aria-pressed={other === id} onClick={() => (characterId.value = other)}>
-              <span class={`face face-${other}`} aria-hidden="true" />
-              <b>{CHARACTER_NAME[other]}</b>
+              <Face id={other} />
+              <b>{SPEAKER_TEXT[other]}</b>
             </button>
           </li>
         ))}
       </ul>
       <article key={id} class="entry">
-        <div class={`portrait portrait-${id}`} />
+        <div class={`portrait portrait-${id}`}>{id === 'bong' && <EnemyIcon id="bossVoid" size={130} />}</div>
         <div>
-          <h2>{CHARACTER_NAME[id]}</h2>
+          <h2>{SPEAKER_TEXT[id]}</h2>
           <p class="epithet">{lore.title}</p>
           <dl class="facts">
             {lore.facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
@@ -114,10 +121,9 @@ function Enemies() {
   const id = enemyId.value;
   const def = ENEMIES[id];
   const seen = (other: EnemyId) => save.value.seenEnemies.includes(other);
-  const listed = (test: (multiplier: number) => boolean) =>
-    (Object.entries(def.resist) as [ElementId, number][]).filter(([, m]) => test(m)).map(([element]) => element);
-  const weak = listed((m) => m > 1.05);
-  const strong = listed((m) => m < 0.95);
+  const affinity = affinityOf(def);
+  const weak = ELEMENT_ORDER.filter((element) => isWeak(affinity[element]));
+  const strong = ELEMENT_ORDER.filter((element) => isResisted(affinity[element]));
   return (
     <div class="entry-layout">
       <ul class="entry-list">
@@ -135,6 +141,7 @@ function Enemies() {
           <div>
             <h2>{ENEMY_TEXT[id].name}</h2>
             <p class="tags">
+              {def.element ? <ElementTag id={def.element} /> : <span class="role">{T.noElement}</span>}
               {def.boss && <span class="role"><Icon name="skull" />{T.boss}</span>}
               {def.flying && <span class="role"><Icon name="wing" />{T.flying}</span>}
             </p>
@@ -155,6 +162,64 @@ function Enemies() {
     </div>
   );
 }
+
+/** Story scenes already seen or belonging to a cleared level, in campaign order. */
+function Journal() {
+  const scenes = LEVELS.map((level) => ({
+    level,
+    parts: ([['intro', INTRO, T.sceneBefore], ['outro', OUTRO, T.sceneAfter]] as const).flatMap(([key, source, label]) => {
+      const lines = source[level.id];
+      const known = (save.value.stars[level.id] ?? 0) > 0 || save.value.seenDialogues.includes(`${key}:${level.id}`);
+      return lines && known ? [{ key, lines, label }] : [];
+    }),
+  })).filter(({ parts }) => parts.length);
+  if (!scenes.length) return <p class="intro">{T.journalEmpty}</p>;
+  return (
+    <div class="scroll">
+      <p class="intro">{T.journalIntro}</p>
+      {ACTS.map((act, index) => {
+        const told = scenes.filter(({ level }) => actOf(level) === index);
+        return told.length > 0 && (
+          <section key={act.id} class="journal">
+            <h2>{ACT_TEXT[act.id]}</h2>
+            <ul class="reactions">
+              {told.map(({ level, parts }) => (
+                <li key={level.id}>
+                  <div><h3>{LEVEL_TEXT[level.id]!.name}</h3></div>
+                  {parts.map(({ key, lines, label }) => (
+                    <Button key={key} kind="small" icon="talk" onClick={() => replayStory(lines)}>{label}</Button>
+                  ))}
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+const Elements = () => (
+  <div class="scroll">
+    <p class="intro">{T.elementsIntro}</p>
+    <ul class="reactions">
+      {ELEMENT_ORDER.map((id) => (
+        <li key={id}>
+          <span class="pair pair-beats">
+            {[id, OVERCOMES[id]].map((element) => (
+              <span key={element} style={{ '--element': ELEMENTS[element].css }}><Icon name={ELEMENT_ICON[element]} /></span>
+            ))}
+          </span>
+          <div>
+            <h3>{T.overcomes(ELEMENT_TEXT[id], ELEMENT_TEXT[OVERCOMES[id]])}</h3>
+            <p><b>{T.infused(ELEMENT_TEXT[id])}</b> {INFUSION_TEXT[id]}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <p class="intro wards">{T.wardsIntro}</p>
+  </div>
+);
 
 const Reactions = () => (
   <div class="scroll">
@@ -213,7 +278,8 @@ const Spells = () => (
 );
 
 const VIEWS: Record<Tab, () => JSX.Element> = {
-  characters: Characters, minions: Minions, enemies: Enemies, reactions: Reactions, synergies: Synergies, spells: Spells,
+  characters: Characters, journal: Journal, minions: Minions, enemies: Enemies, elements: Elements, reactions: Reactions,
+  synergies: Synergies, spells: Spells,
 };
 
 export function Codex() {

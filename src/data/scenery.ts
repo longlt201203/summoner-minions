@@ -14,6 +14,18 @@ export const SCENERY = {
   moonMeadow: { mote: 0xc9b4ff },
   voidPool: { mote: 0xff8fe6 },
   mountainTwilight: { mote: 0xe79bff },
+  ashenDawn: { mote: 0xffb08a },
+  thornSunset: { mote: 0xe8f06a },
+  emberPath: { mote: 0xff9448 },
+  blazingHill: { mote: 0xffa04a },
+  frozenPool: { mote: 0xc4ecff },
+  thunderHill: { mote: 0xc3b8ff },
+  mirrorMeadow: { mote: 0xe6f7ff },
+  stormField: { mote: 0xffc4f4 },
+  moonSteps: { mote: 0xfff0c4 },
+  shadowPool: { mote: 0xff7fb0 },
+  prismMeadow: { mote: 0xffe6a0 },
+  lullabyField: { mote: 0xf0b8ff },
 } as const satisfies Record<string, { mote: number }>;
 
 export type SceneryId = keyof typeof SCENERY;

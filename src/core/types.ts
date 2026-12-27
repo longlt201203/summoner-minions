@@ -12,19 +12,19 @@ export type MinionId =
 
 export type EnemyId =
   | 'slime' | 'leafSlime' | 'mushroom' | 'bat' | 'spider' | 'hellhound' | 'owlbear' | 'basilisk' | 'griffin'
-  | 'jellyAether' | 'jellyEmber' | 'jellyToxic'
-  | 'bossOwlbear' | 'bossBasilisk' | 'bossVoid';
+  | 'jellyAether' | 'jellyEmber' | 'jellyToxic' | 'jellySeal'
+  | 'bossOwlbear' | 'bossBasilisk' | 'bossVoid' | 'bossHellhound' | 'bossGriffin' | 'bossPrism';
 
 export type SpellId = 'meteor' | 'blessing' | 'blizzard';
 
-export type TalentId = 'startMana' | 'manaRegen' | 'barrier' | 'spellPower';
+export type TalentId = 'startMana' | 'manaRegen' | 'barrier' | 'spellPower' | 'affinity';
 
 export type StatusId = 'burn' | 'poison' | 'chill' | 'freeze' | 'stun' | 'root' | 'sunder' | 'weaken';
 
 export type ReactionId =
   | 'melt' | 'blaze' | 'superconduct' | 'overload' | 'conduct' | 'eclipse' | 'rimeroot' | 'refraction';
 
-export type TargetPriority = 'first' | 'strongest' | 'weakest';
+export type TargetPriority = 'first' | 'strongest' | 'weakest' | 'counter';
 
 export interface StatusApplication {
   id: StatusId;
@@ -118,8 +118,16 @@ export interface EnemyDef {
   flying?: boolean;
   /** 0 = always pushed, 1 = immovable. Also shortens crowd control. */
   weight: number;
-  /** Damage multipliers; missing elements are neutral. */
+  /** Natural element; without one the counter wheel does not apply. An infusion replaces it. */
+  element?: ElementId;
+  /** Species quirks: damage multipliers that override the counter wheel. Lost while infused. */
   resist: Partial<Record<ElementId, number>>;
+  /** Elemental shield it arrives with, as a fraction of max health. Needs an element. */
+  ward?: number;
+  /** Shields unprotected allies nearby with its own element. */
+  bestow?: { interval: number; radius: number; share: number };
+  /** Cycles through these elements, raising a fresh shield each time. */
+  attune?: { interval: number; elements: ElementId[]; ward: number };
   onHit?: StatusApplication & { everyNth: number };
   /** Moves faster until first blocked. */
   charge?: number;
@@ -141,13 +149,31 @@ export interface SpawnGroup {
   delay: number;
   /** Restricts spawning to these rows. */
   rows?: number[];
+  /** Infuses the whole group: replaces its natural element and adds that element's perk. */
+  element?: ElementId;
+}
+
+export type MissionKind = 'reactions' | 'counterKills' | 'wards' | 'spells' | 'losses' | 'kinds' | 'barrier';
+
+/** Optional goal on a level, paid once. `count` is a target or a limit depending on the kind. */
+export interface MissionDef {
+  kind: MissionKind;
+  count: number;
 }
 
 export interface WaveDef {
   groups: SpawnGroup[];
 }
 
-export type BiomeId = 'meadow' | 'marsh' | 'abyss';
+/** One kind of enemy as a wave delivers it. */
+export interface Foe {
+  enemy: EnemyId;
+  /** Natural or infused. */
+  element: ElementId | null;
+  infused: boolean;
+}
+
+export type BiomeId = 'meadow' | 'marsh' | 'abyss' | 'ember' | 'glacier' | 'sky';
 
 export interface LevelDef {
   id: string;
@@ -159,6 +185,7 @@ export interface LevelDef {
   hpScale: number;
   startMana: number;
   waves: WaveDef[];
+  missions: MissionDef[];
   endless?: boolean;
   unlocks?: MinionId;
   unlocksSpell?: SpellId;

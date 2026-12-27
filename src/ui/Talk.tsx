@@ -3,7 +3,7 @@ import { playSfx, type SoundName } from '../audio/sfx';
 import { bondProgress, MAX_BOND, TOUCH_SPOTS, type TouchSpot } from '../data/bond';
 import type { SceneryId } from '../data/scenery';
 import { openMenu } from '../game';
-import { CAT, HERO, LEVEL_TEXT } from '../i18n/content';
+import { HERO, LEVEL_TEXT } from '../i18n/content';
 import type { DialogueLine, Expression } from '../i18n/dialogues';
 import {
   FIRST_MEETING, GREETINGS, IDLE_LINES, LEVEL_UP_LINES, LONG_AWAY, TALKS, TOO_MANY_TOUCHES, TOUCH_LABEL, TOUCH_LINES,
@@ -13,7 +13,7 @@ import { T } from '../i18n/ui';
 import { bondLevel, daysAway, finishTalk, touch, visit } from '../state/bond';
 import { minions, save } from '../state/store';
 import { openCharacterLore } from './Codex';
-import { Art, Button, Page } from './common';
+import { Art, Button, Page, SpeakerName } from './common';
 import { Icon } from './icons';
 import { TypedLine, useTyping } from './typing';
 
@@ -180,10 +180,7 @@ export function Talk() {
         <BondCard />
         {line && (
           <button type="button" class="bubble sheet" onClick={advance}>
-            <span class="speaker">
-              {line.speaker === 'cat' && <span class="face face-cat" aria-hidden="true" />}
-              {line.speaker === 'hero' ? HERO : CAT}
-            </span>
+            <SpeakerName id={line.speaker} />
             <TypedLine text={line.text} shown={shown} />
             {!last && <span class="advance">{T.next}</span>}
           </button>

@@ -65,6 +65,18 @@ const SCENERY = {
   moonMeadow: `${HAND}/flowermeadow_nightmoon.png`,
   voidPool: `${HAND}/clearing_purplelights.png`,
   mountainTwilight: `${HAND}/mountainpath_twilight.png`,
+  ashenDawn: `${HAND}/mountainpath_sunrise.png`,
+  thornSunset: `${HAND}/forestpath_sunset.png`,
+  emberPath: `${HAND}/forestpath_sunsetorange.png`,
+  blazingHill: `${HAND}/hillside_sunset.png`,
+  frozenPool: `${HAND}/clearing_bluewhitelights.png`,
+  thunderHill: `${HAND}/hillside_midnight.png`,
+  mirrorMeadow: `${HAND}/flowermeadow_dawn.png`,
+  stormField: `${HAND}/lavenderfield_dusk.png`,
+  moonSteps: `${HAND}/lavenderfield_dawn.png`,
+  shadowPool: `${HAND}/clearing_pinkdark.png`,
+  prismMeadow: `${HAND}/flowermeadow_sunset.png`,
+  lullabyField: `${HAND}/lavenderfield_twilight.png`,
 };
 
 /** Golden Kingdom UI Kit pieces, all from the 2x set. */

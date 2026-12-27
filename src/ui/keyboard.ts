@@ -28,7 +28,7 @@ export function bindKeyboard(): void {
     else if (code === 'KeyF') cycleSpeed();
     else if (code === 'KeyN') battle()?.callNextWave();
     else if (code === 'Escape') {
-      if (hud.selectedCard.value || hud.selectedSpell.value || hud.unit.value) {
+      if (hud.selectedCard.value || hud.selectedSpell.value || hud.unit.value || hud.enemy.value) {
         hud.selectedCard.value = null;
         hud.selectedSpell.value = null;
         battleScene()?.selectUnit(null);

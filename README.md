@@ -50,12 +50,29 @@ needed after changing the asset selection. `raw-assets/` is never written to.
 Data flow: UI commands call `BattleSim`; `BattleScene` advances it each frame, renders entities and
 events, and writes the HUD signals that Preact reads.
 
+### Elements
+
+`src/data/elements.ts` holds every rule and number:
+
+- **Counter wheel:** fire > nature > storm > frost > fire; light and shadow counter each other. `matchup()` answers for
+  damage to enemies, to shields and to minions, each with its own multiplier table.
+- **Natural element:** `element` on an `EnemyDef`. `resist` only holds a species' exceptions to the wheel. An enemy
+  without an element takes neutral damage apart from those exceptions.
+- **Infusion:** `element` on a `SpawnGroup` (`of('fire', g(...))` in `levels.ts`) replaces the natural element, drops the
+  species' exceptions and adds that element's perk from `INFUSIONS`. Endless waves infuse groups at random.
+- **Shields:** an elemental pool that absorbs damage and blocks freezes and stuns until it breaks. They come from
+  `ward`, the frost infusion, `bestow` (shields allies) and `attune` (a boss that cycles elements).
+- **Innate reactions:** an enemy's own element also counts as a mark, on a cooldown.
+
 ### Adding content
 
 - **Minion:** add its id to `MinionId`, a config in `data/minions.ts`, text in `i18n/content.ts`, and set
   `unlocks` on a level. New behaviour is needed only for a new `AttackKind`.
 - **Enemy:** same pattern in `data/enemies.ts`. Powers such as `split`, `mend`, `summon` and `shockwave` combine freely.
-- **Level:** append to `LEVELS` in `data/levels.ts`, with text in `LEVEL_TEXT`.
+- **Level:** append to `LEVELS` in `data/levels.ts`, with text in `LEVEL_TEXT`. Its biome decides which act's map shows it
+  (`ACTS`). `missions` lists optional goals; kinds are evaluated in `data/missions.ts` and worded in `MISSION_TEXT`.
+- **Story scene:** `INTRO` and `OUTRO` in `i18n/dialogues.ts`, by level id. Scenes already seen can be replayed from the
+  codex journal. Speakers are listed in `Speaker`.
 - **Conversation:** append to `TALKS` in `i18n/talks.ts` with a friendship level and, optionally, a campaign
   level to clear first. Points, thresholds and gifts are in `data/bond.ts`. Greetings, small talk and touch
   reactions are in `i18n/talks.ts` too.
@@ -67,7 +84,7 @@ events, and writes the HUD signals that Preact reads.
 - The packs contain no human warriors. The two humanoid figures, the golem and the goblin, were
   filed under enemies; here they are the witch's sworn guardians and never appear as enemies.
 - `src/data/scenery.ts` lists the painted scenes; each level names one. The sync script converts the
-  1080p PNGs to WebP (about 4 MB for all 14). `btn_primary_*.png` is the kit's blue button recolored red.
+  1080p PNGs to WebP (about 8 MB for all 26, loaded one level at a time). `btn_primary_*.png` is the kit's blue button recolored red.
 - The Golden Kingdom UI Kit may ship inside the game, but its licence forbids publishing the raw files,
   including in an open-source repository. Keep `raw-assets/gui` and `assets/gui` out of public repos.
 - Neither background pack includes a license file: confirm their terms before publishing.

@@ -5,11 +5,12 @@ import { RENDER_SCALE, STAGE_H, STAGE_W } from './core/constants';
 import { minionLevel } from './core/save';
 import type { MinionId } from './core/types';
 import { getLevel } from './data/levels';
+import { MISSION_REWARD, missionKey, missionMet } from './data/missions';
 import { MINION_ORDER } from './data/minions';
 import { INTRO, OUTRO, type DialogueLine } from './i18n/dialogues';
 import { BattleSim } from './sim/BattleSim';
 import {
-  dialogue, hud, loadout, patchSave, resetHud, save, screen, spells, talents, type BattleResult,
+  dialogue, hud, loadout, patchSave, resetHud, save, screen, spells, talents, type BattleResult, type MissionStatus,
 } from './state/store';
 import { BattleScene, type BattleSceneData } from './view/BattleScene';
 import { BootScene } from './view/BootScene';
@@ -83,6 +84,19 @@ function tell(key: string, lines: DialogueLine[] | undefined, then: () => void):
   };
 }
 
+/** Shows a scene again from the journal, without touching the save. */
+export function replayStory(lines: DialogueLine[]): void {
+  dialogue.value = { lines, done: () => (dialogue.value = null) };
+}
+
+function missionReport(current: BattleSim): MissionStatus[] {
+  const { level, tally } = current;
+  return level.missions.map((mission) => ({
+    mission, value: tally[mission.kind], met: missionMet(mission, tally),
+    claimed: save.value.missions.includes(missionKey(level.id, mission)),
+  }));
+}
+
 export function startBattle(levelId: string): void {
   tell(`intro:${levelId}`, INTRO[levelId], () => {
     resetHud();
@@ -105,12 +119,13 @@ export function startBattle(levelId: string): void {
 export function setPaused(paused: boolean): void {
   if (!sim || sim.outcome !== 'running' || hud.paused.value === paused) return;
   if (paused && !game?.scene.isActive('battle')) return;
+  if (paused) hud.missions.value = missionReport(sim);
   hud.paused.value = paused;
   if (paused) game?.scene.pause('battle');
   else game?.scene.resume('battle');
 }
 
-/** Awards stars, crystals and unlocks, then shows the result panel. */
+/** Awards stars, crystals, missions and unlocks, then shows the result panel. */
 function settle(levelId: string, won: boolean): void {
   if (!sim) return;
   const level = getLevel(levelId);
@@ -120,10 +135,14 @@ function settle(levelId: string, won: boolean): void {
   const firstClear = won && previousStars === 0;
   // The wave that broke the barrier was not survived.
   const wavesSurvived = Math.max(0, won ? sim.waveIndex + 1 : sim.waveIndex);
+  // Missions only count on a victory, so limits such as "lose no minion" cannot be met by giving up.
+  const missions = won ? missionReport(sim) : [];
+  const earned = missions.filter(({ met, claimed }) => met && !claimed);
   const crystals = level.endless
     ? wavesSurvived * ENDLESS_REWARD_PER_WAVE
     : won
       ? Math.max(0, stars - previousStars) * STAR_REWARD + (firstClear ? level.crystals : REPLAY_REWARD)
+        + earned.length * MISSION_REWARD
       : 0;
   const newRecord = !!level.endless && wavesSurvived > save.value.endlessBest;
   const ranking = (Object.entries(sim.stats.damage) as [MinionId, number][]).sort((a, b) => b[1] - a[1]);
@@ -134,6 +153,7 @@ function settle(levelId: string, won: boolean): void {
     mvp: ranking[0]?.[0] ?? null,
     unlockedMinion: firstClear ? level.unlocks ?? null : null,
     unlockedSpell: firstClear ? level.unlocksSpell ?? null : null,
+    missions,
   };
 
   const current = loadout.value;
@@ -142,6 +162,7 @@ function settle(levelId: string, won: boolean): void {
     ...(level.endless
       ? { endlessBest: Math.max(save.value.endlessBest, wavesSurvived) }
       : { stars: { ...save.value.stars, [levelId]: Math.max(previousStars, stars) } }),
+    missions: [...save.value.missions, ...earned.map(({ mission }) => missionKey(levelId, mission))],
     // Slot a newly earned minion straight into a loadout that still has room.
     ...(result.unlockedMinion && current.length < 8 ? { loadout: [...current, result.unlockedMinion] } : {}),
   });

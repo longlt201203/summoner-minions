@@ -2,8 +2,9 @@ import { ENDLESS_LEVEL, LEVELS } from '../data/levels';
 import { openMenu, startBattle } from '../game';
 import { LEVEL_TEXT, MINION_TEXT, SPELL_TEXT } from '../i18n/content';
 import { T } from '../i18n/ui';
+import { MISSION_REWARD } from '../data/missions';
 import { hud, resetHud, screen } from '../state/store';
-import { Button, Crystals, MinionIcon, Modal, SpellArt, Stars } from './common';
+import { Button, Crystals, MinionIcon, Mission, Modal, SpellArt, Stars } from './common';
 
 export function Result() {
   const result = hud.result.value;
@@ -34,9 +35,16 @@ export function Result() {
           <dt>{T.statReactions}</dt><dd>{result.reactions}</dd>
           {result.won && <><dt>{T.statBarrier}</dt><dd>{Math.round(result.barrierRatio * 100)}%</dd></>}
           {result.mvp && (
-            <><dt>{T.mvp}</dt><dd class="mvp"><MinionIcon id={result.mvp} size={26} />{MINION_TEXT[result.mvp].name}</dd></>
+            <><dt class="mvp-label">{T.mvp}</dt><dd class="mvp"><MinionIcon id={result.mvp} size={26} />{MINION_TEXT[result.mvp].name}</dd></>
           )}
         </dl>
+        {result.missions.length > 0 && (
+          <ul class="missions" aria-label={T.missions}>
+            {result.missions.map(({ mission, met, claimed }) => (
+              <Mission key={mission.kind} mission={mission} done={met || claimed} note={met && !claimed ? T.missionPaid(MISSION_REWARD) : undefined} />
+            ))}
+          </ul>
+        )}
         {result.crystals > 0 && <p class="earned">+<Crystals amount={result.crystals} /></p>}
         {(result.unlockedMinion || result.unlockedSpell) && (
           <div class="unlocks">

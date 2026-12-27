@@ -1,13 +1,14 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { playSfx, type SoundName } from '../audio/sfx';
-import type { ElementId, EnemyId, MinionId, SpellId } from '../core/types';
+import type { ElementId, EnemyId, Foe, MinionId, MissionDef, SpellId } from '../core/types';
 import { ELEMENTS } from '../data/elements';
 import { ENEMIES } from '../data/enemies';
 import { MINIONS } from '../data/minions';
 import { sceneryUrl, type SceneryId } from '../data/scenery';
 import { spriteDef } from '../data/sprites';
-import { ELEMENT_TEXT } from '../i18n/content';
+import { ELEMENT_TEXT, MISSION_TEXT, SPEAKER_TEXT } from '../i18n/content';
+import type { Speaker } from '../i18n/dialogues';
 import { T } from '../i18n/ui';
 import { save } from '../state/store';
 import { ELEMENT_ICON, Icon, SPELL_ICON, type IconName } from './icons';
@@ -99,6 +100,33 @@ export const ElementTag = ({ id, compact }: { id: ElementId; compact?: boolean }
     <Icon name={ELEMENT_ICON[id]} label={compact ? ELEMENT_TEXT[id] : undefined} />
     {!compact && ELEMENT_TEXT[id]}
   </span>
+);
+
+/** Enemy portrait with the element it arrives with; infused ones get a colored halo. */
+export const FoeIcon = ({ foe, size }: { foe: Foe; size: number }) => (
+  <span class={`foe ${foe.infused ? 'foe-infused' : ''}`} style={foe.element ? { '--element': ELEMENTS[foe.element].css } : undefined}>
+    <EnemyIcon id={foe.enemy} size={size} />
+    {foe.element && <ElementTag id={foe.element} compact />}
+  </span>
+);
+
+/** Round face of a story character. Bống has no painting, so her creature sprite stands in. */
+export const Face = ({ id }: { id: Speaker }) =>
+  id === 'bong'
+    ? <span class="face face-bong" aria-hidden="true"><EnemyIcon id="bossVoid" size={42} /></span>
+    : <span class={`face face-${id}`} aria-hidden="true" />;
+
+/** Name line above spoken text. The witch needs no face there: her portrait is already on screen. */
+export const SpeakerName = ({ id }: { id: Speaker }) => (
+  <span class="speaker">{id !== 'hero' && <Face id={id} />}{SPEAKER_TEXT[id]}</span>
+);
+
+export const Mission = ({ mission, done, note }: { mission: MissionDef; done: boolean; note?: string }) => (
+  <li class={done ? 'mission-done' : ''}>
+    <Icon name={done ? 'check' : 'scroll'} label={done ? T.missionDone : T.missionOpen} />
+    <span>{MISSION_TEXT[mission.kind](mission.count)}</span>
+    {note && <b>{note}</b>}
+  </li>
 );
 
 export const Stars = ({ count, max = 3 }: { count: number; max?: number }) => (

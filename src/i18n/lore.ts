@@ -1,8 +1,11 @@
 import type { EnemyId, MinionId } from '../core/types';
+import type { Speaker } from './dialogues';
 
-export type CharacterId = 'hero' | 'cat';
+export type CharacterId = Speaker;
 
 export interface CharacterLore {
+  /** Level that must be won before the character is known. */
+  after?: string;
   title: string;
   facts: [label: string, value: string][];
   /** `bond` is the friendship level that reveals the chapter. */
@@ -38,6 +41,20 @@ export const CHARACTER_LORE: Record<CharacterId, CharacterLore> = {
       { bond: 5, title: 'Lời hứa với bà', text: 'Đêm cuối cùng, bà nhờ Mun: "Trông con bé giúp ta." Mun đáp rằng nó chỉ là mèo, không phải bảo mẫu. Rồi nó nhảy lên vai Nguyệt An, và từ đó đến nay chưa từng rời đi.' },
     ],
   },
+  bong: {
+    title: 'Sứa nhỏ từ bên kia vực thẳm',
+    after: 'l12',
+    facts: [
+      ['Thích', 'Bánh còn ấm, đèn lồng, được nắm tua'],
+      ['Sợ', 'Lại thấy đói như ngày trước'],
+      ['Mơ ước', 'Thuộc hết tên mọi người trong làng'],
+    ],
+    chapters: [
+      { bond: 1, title: 'Con sứa trong rổ bánh', text: 'Khi Sứa Hư Vô tan thành những đốm sáng, có một đốm không biết bay về đâu. Nó đi theo mùi bánh nướng, chui vào rổ và ngủ quên. Sáng hôm sau, Nguyệt An suýt phết bơ lên nó.' },
+      { bond: 2, title: 'Nơi chưa từng có ánh sáng', text: 'Ở dưới vực, Bống chỉ biết ánh sáng qua lời mẹ kể. Khi sáu ngọn Đèn Sao còn cháy, chút sáng lọt xuống đáy biển đủ để hai mẹ con nhìn thấy nhau. Một hôm Bống mải đuổi theo một đốm sáng rồi đi lạc. Sau đó các ngọn đèn lần lượt tắt, nước tối dần, và Bống mỗi lúc một đói.' },
+      { bond: 4, title: 'Cuốn sổ tên', text: 'Bống nhờ Nguyệt An dạy viết để ghi tên từng người có ngọn đèn mà mình đã nuốt. Mỗi tối nó đến một nhà, xin lỗi, rồi giúp thắp đèn. Đến nhà thứ mười hai, người ta đã để sẵn một chiếc ghế nhỏ ngoài hiên.' },
+    ],
+  },
 };
 
 /** Longer tales shown in the codex once the minion has joined. */
@@ -71,7 +88,11 @@ export const ENEMY_LORE: Record<EnemyId, string> = {
   jellyAether: 'Trôi lên từ biển hư không. Nó chữa lành cho bất cứ ai ở gần, không phân biệt bạn thù.',
   jellyEmber: 'Mang trong mình chút lửa của một ngôi sao đã tắt, và chẳng biết đặt xuống đâu.',
   jellyToxic: 'Nọc của nó thấm xuống tận rễ cây Ngàn Năm. "Ngàn Năm" là tên giống cây bà ngoại trồng, chứ cây còn trẻ lắm.',
+  jellySeal: 'Dưới biển sâu, chúng quây lại thành vòng để che cho đàn con. Lên tới đây, chúng vẫn cố che chở cho bất cứ ai đứng gần.',
   bossOwlbear: 'Vua của khu rừng, người giữ giấc ngủ cho muôn thú. Bụi tím bám trên lông khiến nó không sao chợp mắt được.',
   bossBasilisk: 'Từng canh giữ ngôi đền trong đầm lầy. Nó hóa đá kẻ lạ vì tin rằng tượng đá thì không thể bỏ nó mà đi.',
   bossVoid: 'Sinh ra ở nơi chưa từng có ánh sáng. Lần đầu nhìn thấy đèn của thung lũng qua kết giới, nó chỉ muốn lại gần. Rồi nó không biết cách dừng lại.',
+  bossHellhound: 'Người gác Đèn Hỏa nuôi nó từ lúc nó còn nằm vừa trong chiếc mũ. Đèn tắt, người đi mãi không về, còn nó ở lại canh phần lửa cuối cùng.',
+  bossGriffin: 'Đầu đàn của những kẻ canh trời. Tia sét từ Đèn Lôi đánh trúng nó giữa một vòng bay, và từ đó nó cứ bay mãi vòng ấy trong mơ.',
+  bossPrism: 'Mẹ của mọi loài sứa. Bà gom ánh sáng của cả bầu trời để tìm đứa con đi lạc, đến khi chói quá không còn nhìn thấy gì nữa.',
 };

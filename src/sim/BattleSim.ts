@@ -4,12 +4,16 @@ import { createRng, shuffled, type Rng } from '../core/rng';
 import type {
   AttackDef, ElementId, EnemyId, LevelDef, MinionId, SpellId, StatusApplication, TalentId, TargetPriority, TraitId, WaveDef,
 } from '../core/types';
-import { findReaction, MARK_DURATION, REACTION_COOLDOWN, RESONANCE_BONUS, TRAITS, type ReactionDef } from '../data/elements';
-import { ENEMIES } from '../data/enemies';
+import {
+  ENEMY_MATCHUP_DAMAGE, findReaction, INFUSIONS, INNATE_REACTION_COOLDOWN, MARK_DURATION, matchup, REACTION_COOLDOWN,
+  RESONANCE_BONUS, TRAITS, WARD_BREAK_STUN, WARD_DAMAGE, type InfusionDef, type ReactionDef,
+} from '../data/elements';
+import { affinityOf, ENEMIES, isResisted, isWeak } from '../data/enemies';
 import { endlessHpScale, endlessWave } from '../data/levels';
 import { levelMultiplier, MINIONS, STAR_MULTIPLIER, starCost } from '../data/minions';
+import type { MissionTally } from '../data/missions';
 import { BASE_BARRIER, BASE_REGEN, BLESSING_BARRIER, BLIZZARD_FREEZE, SPELLS, TALENTS } from '../data/spells';
-import type { BattleStats, Enemy, Projectile, SimEvents, StatusMap, Unit } from './model';
+import type { BattleStats, Enemy, HitTone, Projectile, SimEvents, StatusMap, Unit } from './model';
 
 const STEP = 1 / 60;
 const MAX_STEPS_PER_FRAME = 12;
@@ -38,6 +42,7 @@ export type SummonResult = 'ok' | 'occupied' | 'mana' | 'cooldown' | 'invalid';
 interface QueuedSpawn {
   time: number;
   enemy: EnemyId;
+  element: ElementId | null;
   row: number;
 }
 
@@ -50,7 +55,10 @@ export class BattleSim {
   readonly units = new Map<number, Unit>();
   readonly enemies = new Map<number, Enemy>();
   readonly projectiles = new Map<number, Projectile>();
-  readonly stats: BattleStats = { kills: 0, summons: 0, reactions: 0, manaSpent: 0, damage: {} };
+  readonly stats: BattleStats = {
+    kills: 0, counterKills: 0, wardsBroken: 0, spellsCast: 0, unitsLost: 0, kinds: new Set(),
+    summons: 0, reactions: 0, manaSpent: 0, damage: {},
+  };
 
   readonly level: LevelDef;
   readonly loadout: MinionId[];
@@ -74,6 +82,7 @@ export class BattleSim {
   private readonly rng: Rng;
   private readonly options: BattleOptions;
   private readonly spellPower: number;
+  private readonly counterPower: number;
   private queue: QueuedSpawn[] = [];
   private waveClock = 0;
   private waveSettled = false;
@@ -94,6 +103,7 @@ export class BattleSim {
     this.mana = options.level.startMana + talents.startMana * TALENTS.startMana.step;
     this.manaRegen = BASE_REGEN * (1 + talents.manaRegen * TALENTS.manaRegen.step);
     this.spellPower = 1 + talents.spellPower * TALENTS.spellPower.step;
+    this.counterPower = 1 + talents.affinity * TALENTS.affinity.step;
   }
 
   get totalWaves(): number {
@@ -102,6 +112,25 @@ export class BattleSim {
 
   get canCallWave(): boolean {
     return this.outcome === 'running' && this.queue.length === 0 && this.waveIndex + 1 < this.totalWaves;
+  }
+
+  /** Progress toward the level's missions. */
+  get tally(): MissionTally {
+    const { stats } = this;
+    return {
+      reactions: stats.reactions, counterKills: stats.counterKills, wards: stats.wardsBroken, spells: stats.spellsCast,
+      losses: stats.unitsLost, kinds: stats.kinds.size, barrier: Math.floor((this.barrier / this.maxBarrier) * 100),
+    };
+  }
+
+  /** The wave at `index`, or null past the last one. Endless waves are generated from the battle's seed. */
+  waveAt(index: number): WaveDef | null {
+    return this.level.endless ? endlessWave(index, this.options.seed) : this.level.waves[index] ?? null;
+  }
+
+  /** How much of an element's damage gets through right now; an active shield answers for its bearer. */
+  affinityTo(enemy: Enemy, element: ElementId): number {
+    return enemy.ward ? WARD_DAMAGE[matchup(element, enemy.ward.element)] : enemy.affinity[element];
   }
 
   /** Advances by real seconds, already scaled by the chosen game speed. */
@@ -145,6 +174,7 @@ export class BattleSim {
     this.grid[row]![col] = unit;
     this.units.set(unit.id, unit);
     this.stats.summons++;
+    this.stats.kinds.add(id);
     this.refreshFormation();
     this.events.emit('summon', { unit });
     return 'ok';
@@ -194,6 +224,7 @@ export class BattleSim {
     const def = SPELLS[id];
     this.spend(def.cost);
     this.spellCooldowns.set(id, def.cooldown);
+    this.stats.spellsCast++;
     this.events.emit('spell', { spell: id, x, row });
     const power = def.power * this.spellPower;
     if (id === 'meteor') {
@@ -251,7 +282,7 @@ export class BattleSim {
       this.waveClock += dt;
       while (this.queue.length && this.queue[0]!.time <= this.waveClock) {
         const spawn = this.queue.shift()!;
-        this.spawnEnemy(spawn.enemy, spawn.row, SPAWN_X);
+        this.spawnEnemy(spawn.enemy, spawn.row, SPAWN_X, spawn.element);
       }
       return;
     }
@@ -269,14 +300,13 @@ export class BattleSim {
     this.waveClock = 0;
     this.waveTimer = WAVE_TIMEOUT;
     this.waveSettled = false;
-    const wave: WaveDef = this.level.endless
-      ? endlessWave(this.waveIndex, this.options.seed)
-      : this.level.waves[this.waveIndex]!;
+    const wave = this.waveAt(this.waveIndex)!;
     this.queue = wave.groups
       .flatMap((group) =>
         Array.from({ length: group.count }, (_, i) => ({
           time: group.delay + i * group.interval,
           enemy: group.enemy,
+          element: group.element ?? null,
           row: group.rows ? group.rows[Math.floor(this.rng() * group.rows.length)]! : this.drawRow(),
         })),
       )
@@ -291,19 +321,44 @@ export class BattleSim {
     return this.rowBag.pop()!;
   }
 
-  private spawnEnemy(id: EnemyId, row: number, x: number): void {
+  private spawnEnemy(id: EnemyId, row: number, x: number, infusion: ElementId | null = null): void {
     const def = ENEMIES[id];
+    const element = infusion ?? def.element ?? null;
+    const perk: InfusionDef = infusion ? INFUSIONS[infusion] : {};
+    const ward = Math.max(def.ward ?? 0, perk.ward ?? 0);
     const scale = this.level.endless ? endlessHpScale(this.waveIndex) : this.level.hpScale;
     const maxHp = Math.round(def.hp * scale);
     const enemy: Enemy = {
       id: this.nextId++, def, row, x, hp: maxHp, maxHp, cooldown: 0.2, windup: 0, targetId: 0, hits: 0,
-      statuses: new Map(), mark: null, reactionCooldown: 0, controlImmunity: 0,
+      statuses: new Map(), element, infused: infusion !== null, affinity: affinityOf(def, element), ward: null,
+      armor: Math.min(0.6, def.armor + (perk.armor ?? 0)),
+      mark: null, reactionCooldown: 0, innateCooldown: 0, controlImmunity: 0,
       charging: def.charge !== undefined, enraged: false, moving: true,
       mendTimer: def.mend?.interval ?? 0, summonTimer: def.summon?.interval ?? 0, shockTimer: def.shockwave?.interval ?? 0,
+      // The first shields go up early, so a sealer matters even in a short fight.
+      bestowTimer: (def.bestow?.interval ?? 0) * 0.3, attuneTimer: def.attune?.interval ?? 0,
       dead: false,
     };
     this.enemies.set(enemy.id, enemy);
     this.events.emit('enemySpawn', { enemy });
+    if (ward) this.raiseWard(enemy, ward, element);
+  }
+
+  private raiseWard(enemy: Enemy, share: number, element: ElementId | null): void {
+    if (!element || enemy.dead) return;
+    const max = enemy.maxHp * share;
+    enemy.ward = { element, hp: max, max };
+    this.events.emit('wardRaised', { enemy });
+  }
+
+  private breakWard(enemy: Enemy): void {
+    const { ward } = enemy;
+    if (!ward) return;
+    enemy.ward = null;
+    this.stats.wardsBroken++;
+    this.events.emit('wardBroken', { enemy, element: ward.element });
+    enemy.controlImmunity = 0;
+    this.afflict(enemy, { id: 'stun', duration: WARD_BREAK_STUN });
   }
 
   // ───────────────────────────────── Units ───────────────────────────────────
@@ -361,7 +416,11 @@ export class BattleSim {
     for (const enemy of this.enemies.values()) {
       if (!this.inReach(unit, enemy)) continue;
       const score =
-        unit.priority === 'strongest' ? enemy.hp : unit.priority === 'weakest' ? -enemy.hp : -enemy.x;
+        unit.priority === 'strongest' ? enemy.hp
+        : unit.priority === 'weakest' ? -enemy.hp
+        // Best matchup first, nearest to the barrier among equals.
+        : unit.priority === 'counter' ? this.affinityTo(enemy, unit.attack.element) * 100 - enemy.x
+        : -enemy.x;
       if (score > bestScore) {
         best = enemy;
         bestScore = score;
@@ -551,13 +610,20 @@ export class BattleSim {
     enemy: Enemy, power: number, element: ElementId, source: Unit | null, status: StatusApplication[] = [], reactive = true,
   ): void {
     if (enemy.dead) return;
-    const resist = enemy.def.resist[element] ?? 1;
+    const affinity = this.affinityTo(enemy, element);
     const sunder = enemy.statuses.get('sunder')?.power ?? 0;
-    let amount = power * resist * (1 - enemy.def.armor) * (1 + sunder);
+    let amount = power * affinity * (1 - enemy.armor) * (1 + sunder);
+    if (isWeak(affinity)) amount *= this.counterPower;
 
     let reaction: ReactionDef | undefined;
     if (reactive) {
-      if (enemy.mark && enemy.reactionCooldown <= 0) reaction = findReaction(enemy.mark.element, element);
+      if (enemy.reactionCooldown <= 0) {
+        if (enemy.mark) reaction = findReaction(enemy.mark.element, element);
+        if (!reaction && enemy.element && enemy.innateCooldown <= 0) {
+          reaction = findReaction(enemy.element, element);
+          if (reaction) enemy.innateCooldown = INNATE_REACTION_COOLDOWN;
+        }
+      }
       if (reaction) {
         enemy.mark = null;
         enemy.reactionCooldown = REACTION_COOLDOWN;
@@ -569,7 +635,7 @@ export class BattleSim {
     }
 
     for (const s of status) this.afflict(enemy, s);
-    this.damageEnemy(enemy, amount, element, source, resist > 1.05 ? 'weak' : resist < 0.95 ? 'resist' : 'normal');
+    this.damageEnemy(enemy, amount, element, source, isWeak(affinity) ? 'weak' : isResisted(affinity) ? 'resist' : 'normal');
     if (reaction) this.triggerReaction(reaction, enemy, power, element, source);
   }
 
@@ -595,7 +661,7 @@ export class BattleSim {
   private afflict(enemy: Enemy, s: StatusApplication): void {
     if (enemy.dead) return;
     const hardControl = s.id === 'freeze' || s.id === 'stun';
-    if (hardControl && enemy.controlImmunity > 0) return;
+    if (hardControl && (enemy.controlImmunity > 0 || enemy.ward)) return;
     const isControl = hardControl || s.id === 'root';
     const duration = isControl ? s.duration * (1 - enemy.def.weight * 0.7) : s.duration;
     applyStatus(enemy.statuses, { ...s, duration });
@@ -605,12 +671,19 @@ export class BattleSim {
     }
   }
 
-  private damageEnemy(enemy: Enemy, amount: number, element: ElementId, source: Unit | null, tone: SimEvents['enemyHit']['tone']): void {
-    const dealt = Math.min(enemy.hp, amount);
-    enemy.hp -= amount;
+  private damageEnemy(enemy: Enemy, amount: number, element: ElementId, source: Unit | null, tone: HitTone): void {
+    // Whatever is left over when a shield breaks is lost.
+    const pool = enemy.ward ?? enemy;
+    const dealt = Math.min(pool.hp, amount);
+    pool.hp -= amount;
     if (source) this.stats.damage[source.def.id] = (this.stats.damage[source.def.id] ?? 0) + dealt;
     this.events.emit('enemyHit', { enemy, amount, element, tone });
+    if (enemy.ward) {
+      if (enemy.ward.hp <= 0) this.breakWard(enemy);
+      return;
+    }
     if (enemy.hp <= 0) {
+      if (tone === 'weak') this.stats.counterKills++;
       this.killEnemy(enemy);
       return;
     }
@@ -630,7 +703,8 @@ export class BattleSim {
     if (bounty) this.gainMana(bounty, enemy.x, enemy.row);
     if (split) {
       for (let i = 0; i < split.count; i++) {
-        this.spawnEnemy(split.id, enemy.row, Math.min(SPAWN_X, enemy.x + (i - (split.count - 1) / 2) * 0.5));
+        const x = Math.min(SPAWN_X, enemy.x + (i - (split.count - 1) / 2) * 0.5);
+        this.spawnEnemy(split.id, enemy.row, x, enemy.infused ? enemy.element : null);
       }
     }
     if (spores) {
@@ -643,17 +717,19 @@ export class BattleSim {
 
   private stepEnemy(enemy: Enemy, dt: number, dotTick: boolean): void {
     const { def } = enemy;
+    const perk = infusionOf(enemy);
     tickStatuses(enemy.statuses, dt);
     enemy.reactionCooldown -= dt;
+    enemy.innateCooldown -= dt;
     enemy.controlImmunity -= dt;
     if (enemy.mark && (enemy.mark.time -= dt) <= 0) enemy.mark = null;
 
     if (dotTick) {
       const burn = enemy.statuses.get('burn');
       const poison = enemy.statuses.get('poison');
-      if (burn) this.damageEnemy(enemy, burn.power * DOT_TICK * (def.resist.fire ?? 1), 'fire', null, 'dot');
+      if (burn) this.damageEnemy(enemy, burn.power * DOT_TICK * this.affinityTo(enemy, 'fire'), 'fire', null, 'dot');
       if (poison && !enemy.dead) {
-        this.damageEnemy(enemy, poison.power * DOT_TICK * (def.resist.nature ?? 1), 'nature', null, 'dot');
+        this.damageEnemy(enemy, poison.power * DOT_TICK * this.affinityTo(enemy, 'nature'), 'nature', null, 'dot');
       }
       if (enemy.dead) return;
     }
@@ -688,14 +764,33 @@ export class BattleSim {
     if (enemy.statuses.has('root')) return;
     enemy.moving = true;
     const chill = enemy.statuses.get('chill')?.power ?? 0;
-    enemy.x -= def.speed * haste * (enemy.charging ? (def.charge ?? 1) : 1) * (1 - chill) * dt;
+    enemy.x -= def.speed * (perk?.speed ?? 1) * haste * (enemy.charging ? (def.charge ?? 1) : 1) * (1 - chill) * dt;
     if (enemy.x <= -0.15) this.breach(enemy);
   }
 
   private stepEnemyPowers(enemy: Enemy, dt: number): void {
     // Powers wait until the enemy is actually on the board.
     if (enemy.x > TARGETABLE_X) return;
-    const { mend, summon, shockwave } = enemy.def;
+    const { mend, summon, shockwave, bestow, attune } = enemy.def;
+    const regen = infusionOf(enemy)?.regen;
+    if (regen) enemy.hp = Math.min(enemy.maxHp, enemy.hp + enemy.maxHp * regen * dt);
+    if (bestow && (enemy.bestowTimer -= dt) <= 0) {
+      enemy.bestowTimer = bestow.interval;
+      for (const other of this.enemies.values()) {
+        if (other === enemy || other.dead || other.ward || other.def.boss) continue;
+        if (Math.hypot(other.x - enemy.x, other.row - enemy.row) <= bestow.radius) this.raiseWard(other, bestow.share, enemy.element);
+      }
+    }
+    if (attune && (enemy.attuneTimer -= dt) <= 0) {
+      enemy.attuneTimer = attune.interval;
+      const at = enemy.element ? attune.elements.indexOf(enemy.element) : -1;
+      const element = attune.elements[(at + 1) % attune.elements.length]!;
+      enemy.element = element;
+      enemy.affinity = affinityOf(enemy.def, element);
+      enemy.mark = null;
+      this.events.emit('attuned', { enemy, element });
+      this.raiseWard(enemy, attune.ward, element);
+    }
     if (mend && (enemy.mendTimer -= dt) <= 0) {
       enemy.mendTimer = mend.interval;
       for (const other of this.enemies.values()) {
@@ -737,18 +832,20 @@ export class BattleSim {
     const unit = this.units.get(enemy.targetId);
     if (!unit || unit.dead) return;
     enemy.hits++;
-    const status = def.onHit && enemy.hits % def.onHit.everyNth === 0 ? [def.onHit] : [];
+    const perk = infusionOf(enemy);
+    const status = [def.onHit, perk?.onHit].filter((s) => s !== undefined).filter((s) => enemy.hits % s.everyNth === 0);
+    const damage = def.damage * (perk?.damage ?? 1);
     if (def.range > 1.5) {
-      const element: ElementId = def.id === 'jellyEmber' ? 'fire' : def.id === 'jellyToxic' ? 'nature' : 'shadow';
+      const element: ElementId = enemy.element ?? 'shadow';
       const startX = enemy.x - 0.3;
       this.addProjectile({
         element, hostile: true, arc: false, startX, startRow: enemy.row, targetX: unit.x, targetRow: unit.row, targetId: unit.id,
-        duration: Math.max(0.15, Math.abs(startX - unit.x) / 5), power: def.damage, splash: 0, execute: 0, status,
+        duration: Math.max(0.15, Math.abs(startX - unit.x) / 5), power: damage, splash: 0, execute: 0, status,
       }, enemy);
       return;
     }
     for (const s of status) applyStatus(unit.statuses, s);
-    this.hitUnit(unit, def.damage, enemy);
+    this.hitUnit(unit, damage, enemy);
   }
 
   private breach(enemy: Enemy): void {
@@ -763,9 +860,12 @@ export class BattleSim {
   private hitUnit(unit: Unit, raw: number, attacker: Enemy | null): void {
     if (unit.dead || unit.egg > 0) return;
     const armor = Math.min(0.65, unit.def.armor + unit.bonus.armor);
-    const amount = raw * (1 - armor);
+    const edge = matchup(attacker?.element ?? null, unit.def.element);
+    const amount = raw * ENEMY_MATCHUP_DAMAGE[edge] * (1 - armor);
     unit.hp -= amount;
-    this.events.emit('unitHit', { unit, amount });
+    this.events.emit('unitHit', {
+      unit, amount, tone: !attacker ? 'dot' : edge === 'counter' ? 'weak' : edge === 'neutral' ? 'normal' : 'resist',
+    });
     if (attacker && !attacker.dead && unit.def.thorns) {
       this.hitEnemy(attacker, amount * unit.def.thorns * STAR_MULTIPLIER[unit.star]!, unit.def.element, unit, [], false);
     }
@@ -795,6 +895,7 @@ export class BattleSim {
     unit.dead = true;
     this.units.delete(unit.id);
     this.grid[unit.row]![unit.col] = null;
+    if (!recalled) this.stats.unitsLost++;
     this.refreshFormation();
     this.events.emit('unitDied', { unit, recalled });
   }
@@ -849,6 +950,9 @@ export class BattleSim {
     this.events.emit('ended', { won });
   }
 }
+
+/** The perk an infused enemy carries. A natural element grants none. */
+const infusionOf = (enemy: Enemy): InfusionDef | null => (enemy.infused && enemy.element ? INFUSIONS[enemy.element] : null);
 
 function executeMultiplier(enemy: Enemy, execute: number): number {
   return enemy.hp / enemy.maxHp < EXECUTE_THRESHOLD ? 1 + execute : 1;

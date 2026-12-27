@@ -1,14 +1,35 @@
+import type { Speaker } from './dialogues';
 import type {
-  BiomeId, ElementId, EnemyId, MinionId, ReactionId, RoleId, SpellId, TalentId, TargetPriority, TraitId,
+  BiomeId, ElementId, EnemyId, MinionId, MissionKind, ReactionId, RoleId, SpellId, TalentId, TargetPriority, TraitId,
 } from '../core/types';
 
 /** All player-facing game content, in Vietnamese. UI chrome lives in `ui.ts`. */
 
 export const HERO = 'Nguyệt An';
-export const CAT = 'Mun';
+export const SPEAKER_TEXT: Record<Speaker, string> = { hero: HERO, cat: 'Mun', bong: 'Bống' };
 
 export const ELEMENT_TEXT: Record<ElementId, string> = {
   fire: 'Hỏa', frost: 'Băng', nature: 'Mộc', storm: 'Lôi', light: 'Quang', shadow: 'Ám',
+};
+
+/** The numbers must match `INFUSIONS` in `data/elements.ts`. */
+export const INFUSION_TEXT: Record<ElementId, string> = {
+  fire: 'Cứ hai đòn lại gây thiêu đốt một lần.',
+  frost: 'Mang sẵn khiên Băng bằng 30% máu.',
+  nature: 'Tự hồi 1,2% máu mỗi giây.',
+  storm: 'Di chuyển nhanh hơn 30%.',
+  light: 'Giảm thêm 20% sát thương phải nhận.',
+  shadow: 'Gây thêm 30% sát thương.',
+};
+
+export const MISSION_TEXT: Record<MissionKind, (count: number) => string> = {
+  reactions: (n) => `Kích hoạt ${n} phản ứng nguyên tố`,
+  counterKills: (n) => `Hạ ${n} quái vật bằng đòn khắc hệ`,
+  wards: (n) => `Phá ${n} khiên nguyên tố`,
+  spells: (n) => (n ? `Dùng phép không quá ${n} lần` : 'Không dùng phép thuật'),
+  losses: (n) => (n ? `Mất không quá ${n} linh thú` : 'Không mất linh thú nào'),
+  kinds: (n) => `Triệu hồi không quá ${n} loài`,
+  barrier: (n) => `Giữ kết giới từ ${n}% trở lên`,
 };
 
 export const ROLE_TEXT: Record<RoleId, string> = {
@@ -23,7 +44,7 @@ export const TRAIT_TEXT: Record<TraitId, { name: string; tiers: string[] }> = {
 };
 
 export const PRIORITY_TEXT: Record<TargetPriority, string> = {
-  first: 'Gần kết giới nhất', strongest: 'Nhiều máu nhất', weakest: 'Ít máu nhất',
+  first: 'Gần kết giới nhất', strongest: 'Nhiều máu nhất', weakest: 'Ít máu nhất', counter: 'Khắc hệ nhất',
 };
 
 export const MINION_TEXT: Record<MinionId, { name: string; title: string; ability: string; mastery: string; lore: string }> = {
@@ -120,9 +141,13 @@ export const ENEMY_TEXT: Record<EnemyId, { name: string; ability: string }> = {
   jellyAether: { name: 'Sứa Thanh Khí', ability: 'Định kỳ hồi máu cho quái vật xung quanh.' },
   jellyEmber: { name: 'Sứa Hỏa Diệm', ability: 'Bắn cầu lửa từ xa, gây thiêu đốt.' },
   jellyToxic: { name: 'Sứa Độc', ability: 'Bắn nọc độc cộng dồn từ xa.' },
+  jellySeal: { name: 'Sứa Kết Ấn', ability: 'Cứ 8 giây lại dựng khiên cùng hệ với mình cho quái vật xung quanh. Hãy hạ nó trước.' },
   bossOwlbear: { name: 'Gấu Cú Chúa', ability: 'Thủ lĩnh. Dậm đất làm choáng linh thú xung quanh và nổi điên khi yếu.' },
   bossBasilisk: { name: 'Tử Xà Vương', ability: 'Thủ lĩnh. Hóa đá liên tục và gọi bầy nhện.' },
   bossVoid: { name: 'Sứa Hư Vô', ability: 'Nguồn cơn cuộc xâm lăng. Phát sóng hư vô, gọi dơi và sợ ánh sáng.' },
+  bossHellhound: { name: 'Khuyển Vương', ability: 'Thủ lĩnh. Lao tới sau khiên lửa, thiêu đốt mọi thứ nó cắn và gọi thêm Khuyển Địa Ngục.' },
+  bossGriffin: { name: 'Điểu Sư Vương', ability: 'Thủ lĩnh biết bay, không linh thú nào chặn được. Đập cánh làm choáng cả vùng và gọi dơi.' },
+  bossPrism: { name: 'Sứa Mẫu Lục Sắc', ability: 'Thủ lĩnh. Cứ 18 giây lại đổi nguyên tố và dựng khiên mới. Hãy đem theo nhiều hệ khác nhau.' },
 };
 
 export const REACTION_TEXT: Record<ReactionId, { name: string; effect: string }> = {
@@ -147,10 +172,16 @@ export const TALENT_TEXT: Record<TalentId, { name: string; effect: (level: numbe
   manaRegen: { name: 'Suối Nguồn', effect: (l) => `Ma lực hồi nhanh hơn ${l * 8}%` },
   barrier: { name: 'Kết Giới Dày', effect: (l) => `Kết giới có thêm ${l * 15} độ bền` },
   spellPower: { name: 'Tinh Tú Hộ Mệnh', effect: (l) => `Phép thuật mạnh hơn ${l * 20}%` },
+  affinity: { name: 'Luật Tương Khắc', effect: (l) => `Đòn khắc hệ mạnh hơn ${l * 8}%` },
+};
+
+export const ACT_TEXT: Record<string, string> = {
+  act1: 'Hồi một: Bụi tím', act2: 'Hồi hai: Sáu ngọn Đèn Sao',
 };
 
 export const BIOME_TEXT: Record<BiomeId, string> = {
   meadow: 'Đồng Cỏ Sao Khuê', marsh: 'Đầm Lầy Hoàng Hôn', abyss: 'Vực Thẳm Hư Vô',
+  ember: 'Triền Núi Than Hồng', glacier: 'Hồ Băng Ngân', sky: 'Đài Sao Khuê',
 };
 
 export const LEVEL_TEXT: Record<string, { name: string; blurb: string }> = {
@@ -166,5 +197,17 @@ export const LEVEL_TEXT: Record<string, { name: string; blurb: string }> = {
   l10: { name: 'Cầu Đá Vỡ', blurb: 'Một con đường, và mọi quái vật đều đi qua nó.' },
   l11: { name: 'Đêm Hai Bóng', blurb: 'Hai Gấu Cú Chúa cùng nghe theo một tiếng gọi.' },
   l12: { name: 'Trái Tim Hư Vô', blurb: 'Kết thúc cuộc xâm lăng tại nơi nó bắt đầu.' },
+  l13: { name: 'Sườn Núi Tro Ấm', blurb: 'Lũ nhầy đang bốc khói. Có ai đó đã làm đổ lửa của một ngôi sao.' },
+  l14: { name: 'Vườn Gai Cháy', blurb: 'Rừng gai vừa mọc vừa cháy. Ngọn đèn đầu tiên nằm đâu đó giữa vườn.' },
+  l15: { name: 'Khe Than Hồng', blurb: 'Những con sứa lạ dựng khiên cho cả bầy. Đừng để chúng yên.' },
+  l16: { name: 'Hang Khuyển Vương', blurb: 'Nó canh một ngọn đèn như canh ngôi nhà cuối cùng của mình.' },
+  l17: { name: 'Bến Băng Ngân', blurb: 'Con thuyền kẹt giữa hồ, và lớp băng đang bước về phía bạn.' },
+  l18: { name: 'Đồi Thông Sấm', blurb: 'Mọi thứ ở đây đều chạy nhanh hơn tiếng sấm.' },
+  l19: { name: 'Gương Hồ Ngủ Quên', blurb: 'Mặt hồ soi lại những điều người ta giấu đi.' },
+  l20: { name: 'Tổ Điểu Sư Vương', blurb: 'Kẻ canh trời năm xưa đã quên mất mình canh giữ điều gì.' },
+  l21: { name: 'Bậc Thang Trăng', blurb: 'Ánh sáng cũng có thể là một lớp giáp.' },
+  l22: { name: 'Hành Lang Không Bóng', blurb: 'Khi mọi chiếc bóng bỏ đi, chúng đi đâu?' },
+  l23: { name: 'Cổng Sáu Màu', blurb: 'Hai thủ lĩnh, sáu nguyên tố, một cánh cổng.' },
+  l24: { name: 'Lời Ru Của Biển', blurb: 'Một người mẹ gom hết ánh sáng trên đời để tìm con.' },
   endless: { name: 'Vết Nứt Vô Tận', blurb: 'Quái vật mạnh dần không ngừng. Bạn trụ được bao nhiêu đợt?' },
 };

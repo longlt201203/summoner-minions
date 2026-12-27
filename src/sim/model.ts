@@ -48,8 +48,19 @@ export interface Enemy {
   targetId: number;
   hits: number;
   statuses: StatusMap;
+  /** Current element: natural, infused, or the latest one a boss attuned to. */
+  element: ElementId | null;
+  /** True when the element was added by the wave rather than being its own. */
+  infused: boolean;
+  /** Damage multiplier per attacking element, kept in step with `element`. */
+  affinity: Record<ElementId, number>;
+  /** Elemental shield; absorbs everything until it breaks. */
+  ward: { element: ElementId; hp: number; max: number } | null;
+  armor: number;
   mark: { element: ElementId; time: number } | null;
   reactionCooldown: number;
+  /** Seconds until its own element can take part in a reaction again. */
+  innateCooldown: number;
   controlImmunity: number;
   charging: boolean;
   enraged: boolean;
@@ -57,6 +68,8 @@ export interface Enemy {
   mendTimer: number;
   summonTimer: number;
   shockTimer: number;
+  bestowTimer: number;
+  attuneTimer: number;
   dead: boolean;
 }
 
@@ -85,7 +98,7 @@ export type HitTone = 'normal' | 'weak' | 'resist' | 'dot';
 export type SimEvents = {
   summon: { unit: Unit };
   unitAttack: { unit: Unit; windup: number };
-  unitHit: { unit: Unit; amount: number };
+  unitHit: { unit: Unit; amount: number; tone: HitTone };
   unitHeal: { unit: Unit; amount: number };
   unitDied: { unit: Unit; recalled: boolean };
   starUp: { unit: Unit };
@@ -96,6 +109,9 @@ export type SimEvents = {
   enemyHeal: { enemy: Enemy; amount: number };
   enemyDied: { enemy: Enemy };
   enraged: { enemy: Enemy };
+  wardRaised: { enemy: Enemy };
+  wardBroken: { enemy: Enemy; element: ElementId };
+  attuned: { enemy: Enemy; element: ElementId };
   breach: { enemy: Enemy; damage: number };
   breath: { unit: Unit; length: number };
   chain: { points: { x: number; row: number }[]; element: ElementId };
@@ -113,6 +129,13 @@ export type SimEvents = {
 
 export interface BattleStats {
   kills: number;
+  /** Kills landed with an element the enemy is weak to. */
+  counterKills: number;
+  wardsBroken: number;
+  spellsCast: number;
+  /** Minions defeated; recalls do not count. */
+  unitsLost: number;
+  kinds: Set<MinionId>;
   summons: number;
   reactions: number;
   manaSpent: number;

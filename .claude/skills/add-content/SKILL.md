@@ -24,7 +24,8 @@ Only a new `AttackKind` needs code in `src/sim/BattleSim.ts` and `src/view/Battl
 ## Enemy
 
 1. `EnemyId` in `src/core/types.ts`, then the config in `src/data/enemies.ts`. Combine existing powers (`split`,
-   `spores`, `mend`, `summon`, `shockwave`, `charge`, `enrage`, `onHit`) before inventing one.
+   `spores`, `mend`, `summon`, `shockwave`, `charge`, `enrage`, `onHit`, `ward`, `bestow`, `attune`) before inventing
+   one. Set `element` if it has one; the counter wheel then applies, and `resist` holds only the exceptions.
 2. `ENEMY_TEXT` in `content.ts` and `ENEMY_LORE` in `lore.ts`.
 3. Put it in campaign waves, and in `ENDLESS_POOL` or `ENDLESS_BOSSES` in `levels.ts`.
 
@@ -32,6 +33,8 @@ Only a new `AttackKind` needs code in `src/sim/BattleSim.ts` and `src/view/Battl
 
 1. Append to `LEVELS` in `src/data/levels.ts`: biome, a `scenery` id from `src/data/scenery.ts`, a map position in
    percent that does not overlap other nodes, and waves that get harder than the level before.
+   Infuse a group with `of(element, g(...))`, using elements the player can already counter. Give it two `missions`
+   that are possible but not automatic with what is unlocked by then.
 2. `LEVEL_TEXT` in `content.ts`; optionally `INTRO` and `OUTRO` in `dialogues.ts`.
 3. Levels open in array order. Inserting one in the middle changes when existing saves unlock what follows, and
    changing an existing id loses its stars.

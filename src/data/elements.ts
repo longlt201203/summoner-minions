@@ -1,4 +1,4 @@
-import type { ElementId, ReactionId, TraitId } from '../core/types';
+import type { ElementId, ReactionId, StatusApplication, TraitId } from '../core/types';
 
 export const ELEMENTS: Record<ElementId, { color: number; css: string }> = {
   fire: { color: 0xff7a3c, css: '#ff8a4f' },
@@ -7,6 +7,58 @@ export const ELEMENTS: Record<ElementId, { color: number; css: string }> = {
   storm: { color: 0xffe45c, css: '#ffe566' },
   light: { color: 0xfff1c0, css: '#fff0bd' },
   shadow: { color: 0xb478ff, css: '#c08cff' },
+};
+
+export const ELEMENT_ORDER = Object.keys(ELEMENTS) as ElementId[];
+
+/** The counter wheel: each element overcomes the next, while light and shadow overcome each other. */
+export const OVERCOMES: Record<ElementId, ElementId> = {
+  fire: 'nature', nature: 'storm', storm: 'frost', frost: 'fire', light: 'shadow', shadow: 'light',
+};
+export const counterOf = (element: ElementId): ElementId => ELEMENT_ORDER.find((id) => OVERCOMES[id] === element)!;
+
+export type Matchup = 'counter' | 'same' | 'countered' | 'neutral';
+
+export function matchup(attack: ElementId | null, defender: ElementId | null): Matchup {
+  if (!attack || !defender) return 'neutral';
+  if (OVERCOMES[attack] === defender) return 'counter';
+  if (attack === defender) return 'same';
+  return OVERCOMES[defender] === attack ? 'countered' : 'neutral';
+}
+
+/** Damage dealt to an enemy's health. */
+export const MATCHUP_DAMAGE: Record<Matchup, number> = { counter: 1.5, same: 0.5, countered: 0.75, neutral: 1 };
+/** Damage dealt to an elemental shield. Never zero, so every loadout can get through. */
+export const WARD_DAMAGE: Record<Matchup, number> = { counter: 2.4, same: 0.2, countered: 0.5, neutral: 0.6 };
+/** Damage enemies deal to minions. */
+export const ENEMY_MATCHUP_DAMAGE: Record<Matchup, number> = { counter: 1.3, same: 0.7, countered: 0.85, neutral: 1 };
+
+/** Seconds an enemy reels after its shield breaks. */
+export const WARD_BREAK_STUN = 1.6;
+/** An enemy's own element also works as a mark, but only this often. */
+export const INNATE_REACTION_COOLDOWN = 5;
+
+export interface InfusionDef {
+  /** Multipliers. */
+  speed?: number;
+  damage?: number;
+  /** Added to the enemy's own armor. */
+  armor?: number;
+  /** Fraction of max health restored per second. */
+  regen?: number;
+  /** Starting shield as a fraction of max health. */
+  ward?: number;
+  onHit?: StatusApplication & { everyNth: number };
+}
+
+/** What an infused enemy gains on top of the element itself. */
+export const INFUSIONS: Record<ElementId, InfusionDef> = {
+  fire: { onHit: { id: 'burn', duration: 3, power: 8, everyNth: 2 } },
+  frost: { ward: 0.3 },
+  nature: { regen: 0.012 },
+  storm: { speed: 1.3 },
+  light: { armor: 0.2 },
+  shadow: { damage: 1.3 },
 };
 
 export interface ReactionDef {

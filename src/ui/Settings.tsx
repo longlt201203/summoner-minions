@@ -3,7 +3,7 @@ import { playSfx } from '../audio/sfx';
 import type { Settings as SettingsData } from '../core/save';
 import { openMenu } from '../game';
 import { T } from '../i18n/ui';
-import { patchSettings, resetProgress, save, settingsOpen } from '../state/store';
+import { allUnlocked, patchSettings, resetProgress, save, settingsOpen, showToast, unlockEverything } from '../state/store';
 import { Button, Modal } from './common';
 
 type Toggle = { [K in keyof SettingsData]: SettingsData[K] extends boolean ? K : never }[keyof SettingsData];
@@ -38,10 +38,10 @@ function toggleFullscreen(): void {
 }
 
 export function Settings() {
-  const confirming = useSignal(false);
+  const confirming = useSignal<'unlock' | 'reset' | null>(null);
   if (!settingsOpen.value) return null;
   const close = () => {
-    confirming.value = false;
+    confirming.value = null;
     settingsOpen.value = false;
   };
   return (
@@ -55,7 +55,24 @@ export function Settings() {
           <Switch id="damageNumbers" label={T.damageNumbers} />
           <Switch id="reducedMotion" label={T.reducedMotion} />
           {document.fullscreenEnabled && <Button kind="small" onClick={toggleFullscreen}>{T.fullscreen}</Button>}
-          {confirming.value ? (
+          {confirming.value === 'unlock' && (
+            <div class="confirm" role="alert">
+              <p>{T.unlockAllConfirm}</p>
+              <Button
+                kind="accent"
+                sound="starUp"
+                onClick={() => {
+                  unlockEverything();
+                  close();
+                  showToast(T.unlockAllDone);
+                }}
+              >
+                {T.unlockAllYes}
+              </Button>
+              <Button kind="small" onClick={() => (confirming.value = null)}>{T.unlockAllNo}</Button>
+            </div>
+          )}
+          {confirming.value === 'reset' && (
             <div class="confirm" role="alert">
               <p>{T.resetConfirm}</p>
               <Button
@@ -68,10 +85,16 @@ export function Settings() {
               >
                 {T.resetYes}
               </Button>
-              <Button kind="small" onClick={() => (confirming.value = false)}>{T.resetNo}</Button>
+              <Button kind="small" onClick={() => (confirming.value = null)}>{T.resetNo}</Button>
             </div>
-          ) : (
-            <Button kind="quiet" onClick={() => (confirming.value = true)}>{T.resetSave}</Button>
+          )}
+          {!confirming.value && (
+            <>
+              <Button kind="small" disabled={allUnlocked.value} onClick={() => (confirming.value = 'unlock')}>
+                {allUnlocked.value ? T.unlockAllDone : T.unlockAll}
+              </Button>
+              <Button kind="quiet" onClick={() => (confirming.value = 'reset')}>{T.resetSave}</Button>
+            </>
           )}
         </section>
         <section>

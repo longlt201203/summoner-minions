@@ -24,6 +24,8 @@ export const TALENTS: Record<TalentId, TalentDef> = {
   manaRegen: { id: 'manaRegen', max: 5, step: 0.08, cost: [35, 50, 70, 95, 125] },
   barrier: { id: 'barrier', max: 4, step: 15, cost: [25, 40, 60, 85] },
   spellPower: { id: 'spellPower', max: 4, step: 0.2, cost: [30, 45, 65, 90] },
+  /** Extra damage on hits an enemy or its shield is weak to. */
+  affinity: { id: 'affinity', max: 4, step: 0.08, cost: [40, 60, 80, 110] },
 };
 export const TALENT_ORDER = Object.keys(TALENTS) as TalentId[];
 

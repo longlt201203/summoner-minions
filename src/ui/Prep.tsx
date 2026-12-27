@@ -2,22 +2,36 @@ import { signal } from '@preact/signals';
 import { playSfx } from '../audio/sfx';
 import { MAX_LOADOUT } from '../core/constants';
 import { minionLevel } from '../core/save';
-import type { EnemyId, MinionId } from '../core/types';
-import { getLevel } from '../data/levels';
+import type { ElementId, Foe, MinionId } from '../core/types';
+import { counterOf } from '../data/elements';
+import { foeKey, foesIn, getLevel } from '../data/levels';
+import { MISSION_REWARD, missionKey } from '../data/missions';
 import { MINIONS, MINION_ORDER } from '../data/minions';
 import { startBattle } from '../game';
-import { ENEMY_TEXT, LEVEL_TEXT, MINION_TEXT, ROLE_TEXT, SPELL_TEXT } from '../i18n/content';
+import { ELEMENT_TEXT, ENEMY_TEXT, LEVEL_TEXT, MINION_TEXT, ROLE_TEXT, SPELL_TEXT } from '../i18n/content';
 import { T } from '../i18n/ui';
 import { loadout, minions, save, screen, showToast, toggleLoadout } from '../state/store';
-import { Button, Crystals, ElementTag, EnemyIcon, MinionIcon, Page, Stars } from './common';
+import { Button, Crystals, ElementTag, FoeIcon, MinionIcon, Mission, Page, Stars } from './common';
 import { Icon, ROLE_ICON } from './icons';
 
 const focused = signal<MinionId>('wisp');
 
+/** Elements that overcome the level's enemies, the most useful first. */
+function goodAgainst(foes: Foe[]): ElementId[] {
+  const votes = new Map<ElementId, number>();
+  for (const { element } of foes) {
+    if (element) votes.set(counterOf(element), (votes.get(counterOf(element)) ?? 0) + 1);
+  }
+  return [...votes].sort((a, b) => b[1] - a[1]).map(([element]) => element);
+}
+
+const dealsDamage = (id: MinionId): boolean => !['mana', 'heal'].includes(MINIONS[id].attack.kind);
+
 export function Prep({ levelId }: { levelId: string }) {
   const level = getLevel(levelId);
   const text = LEVEL_TEXT[level.id]!;
-  const enemies = [...new Set(level.waves.flatMap((w) => w.groups.map((group) => group.enemy)))] as EnemyId[];
+  const foes = foesIn(level.waves);
+  const advice = goodAgainst(foes);
   const cleared = (save.value.stars[level.id] ?? 0) > 0;
   const chosen = loadout.value;
   const info = MINIONS[focused.value];
@@ -39,12 +53,28 @@ export function Prep({ levelId }: { levelId: string }) {
           <p class="blurb">{text.blurb}</p>
           {!level.endless && <Stars count={save.value.stars[level.id] ?? 0} />}
           <p class="fact"><Icon name="hourglass" />{level.endless ? T.endlessWaves : T.waves(level.waves.length)}</p>
-          {enemies.length > 0 && (
+          {foes.length > 0 && (
             <>
               <h2>{T.enemiesHere}</h2>
               <ul class="enemy-row">
-                {enemies.map((id) => (
-                  <li key={id} title={ENEMY_TEXT[id].ability}><EnemyIcon id={id} size={46} /><span>{ENEMY_TEXT[id].name}</span></li>
+                {foes.map((foe) => (
+                  <li key={foeKey(foe)} title={ENEMY_TEXT[foe.enemy].ability}>
+                    <FoeIcon foe={foe} size={36} />
+                    <span>{ENEMY_TEXT[foe.enemy].name}{foe.infused && foe.element && ` ${ELEMENT_TEXT[foe.element]}`}</span>
+                  </li>
+                ))}
+              </ul>
+              {advice.length > 0 && (
+                <p class="advice"><b>{T.bring}</b>{advice.map((id) => <ElementTag key={id} id={id} />)}</p>
+              )}
+            </>
+          )}
+          {level.missions.length > 0 && (
+            <>
+              <h2>{T.missions} <small>{T.missionReward(MISSION_REWARD)}</small></h2>
+              <ul class="missions">
+                {level.missions.map((mission) => (
+                  <Mission key={mission.kind} mission={mission} done={save.value.missions.includes(missionKey(level.id, mission))} />
                 ))}
               </ul>
             </>
@@ -83,6 +113,7 @@ export function Prep({ levelId }: { levelId: string }) {
                     <MinionIcon id={id} size={50} dim={!owned} />
                     {owned ? <span class="cost">{MINIONS[id].cost}</span> : <Icon name="padlock" />}
                     {picked && <Icon name="check" class="tick" />}
+                    {owned && dealsDamage(id) && advice.includes(MINIONS[id].attack.element) && <Icon name="upgrade" class="edge" label={T.goodHere} />}
                   </button>
                 </li>
               );

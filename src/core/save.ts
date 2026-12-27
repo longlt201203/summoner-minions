@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import type { MinionId, SpellId, TalentId } from './types';
+import { BOND_GIFTS, BOND_THRESHOLDS, bondLevelFor } from '../data/bond';
+import { ENEMY_ORDER } from '../data/enemies';
 import { LEVELS } from '../data/levels';
 import { MAX_MINION_LEVEL } from './constants';
 import { MINION_ORDER, STARTER_MINIONS } from '../data/minions';
@@ -28,6 +30,8 @@ const saveSchema = z.object({
   loadout: z.array(z.string()).catch([]),
   seenEnemies: z.array(z.string()).catch([]),
   seenDialogues: z.array(z.string()).catch([]),
+  /** Level missions already paid, as `missionKey` builds them. */
+  missions: z.array(z.string()).catch([]),
   /** Friendship points with the witch. */
   bond: z.number().int().min(0).catch(0),
   /** Conversation topics already finished. */
@@ -76,6 +80,28 @@ export function talentLevels(save: SaveData): Record<TalentId, number> {
   return Object.fromEntries(
     TALENT_ORDER.map((id) => [id, Math.min(TALENTS[id].max, save.talents[id] ?? 0)]),
   ) as Record<TalentId, number>;
+}
+
+const TOP_BOND = BOND_THRESHOLDS.at(-1)!;
+
+export const isAllUnlocked = (save: SaveData): boolean =>
+  save.bond >= TOP_BOND && LEVELS.every(({ id }) => (save.stars[id] ?? 0) > 0)
+  && ENEMY_ORDER.every((id) => save.seenEnemies.includes(id));
+
+/**
+ * Opens every level, minion, spell, topic and codex page. Beaten levels keep their stars and new ones get one.
+ * First-clear crystals and friendship gifts are paid here, because skipping ahead would otherwise lose them.
+ */
+export function unlockAll(save: SaveData): SaveData {
+  const skipped = LEVELS.filter(({ id }) => !(save.stars[id] ?? 0));
+  const gifts = BOND_GIFTS.slice(bondLevelFor(save.bond));
+  return {
+    ...save,
+    stars: { ...save.stars, ...Object.fromEntries(skipped.map(({ id }) => [id, 1])) },
+    seenEnemies: [...ENEMY_ORDER],
+    bond: Math.max(save.bond, TOP_BOND),
+    crystals: [...skipped.map((level) => level.crystals), ...gifts].reduce((sum, n) => sum + n, save.crystals),
+  };
 }
 
 export const isLevelOpen = (save: SaveData, index: number): boolean =>

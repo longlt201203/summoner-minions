@@ -2,20 +2,23 @@ import type { TargetedMouseEvent, TargetedPointerEvent } from 'preact';
 import { playSfx } from '../audio/sfx';
 import { STAGE_H, stageToTile } from '../core/constants';
 import type { MinionId, SpellId, TargetPriority } from '../core/types';
-import { TRAITS } from '../data/elements';
+import { ELEMENT_ORDER, matchup, TRAITS, WARD_DAMAGE } from '../data/elements';
+import { affinityOf, ENEMIES, isResisted, isWeak } from '../data/enemies';
+import { foeKey } from '../data/levels';
 import { MINIONS } from '../data/minions';
+import { isLimit } from '../data/missions';
 import { SPELLS } from '../data/spells';
 import { battle, battleScene, clientToStage, openMenu, setPaused, startBattle } from '../game';
-import { MINION_TEXT, PRIORITY_TEXT, SPELL_TEXT, TRAIT_TEXT } from '../i18n/content';
+import { ENEMY_TEXT, INFUSION_TEXT, MINION_TEXT, PRIORITY_TEXT, SPELL_TEXT, TRAIT_TEXT } from '../i18n/content';
 import { T } from '../i18n/ui';
 import { hud, loadout, screen, settingsOpen, spells } from '../state/store';
-import { Button, ElementTag, MinionIcon, Modal, SpellArt, Stars } from './common';
+import { Button, ElementTag, FoeIcon, MinionIcon, Mission, Modal, SpellArt, Stars } from './common';
 import { Icon, TRAIT_ICON } from './icons';
-import { Tutorial, tutorialTarget } from './Tutorial';
+import { Tutorial, tutorialOpen, tutorialTarget } from './Tutorial';
 import { chooseCard, chooseSpell, cycleSpeed } from './commands';
 
 const DRAG_THRESHOLD = 12;
-const PRIORITIES: TargetPriority[] = ['first', 'strongest', 'weakest'];
+const PRIORITIES: TargetPriority[] = ['first', 'strongest', 'weakest', 'counter'];
 
 /** Press selects; dragging onto the board and releasing places in one gesture. */
 function beginDrag(event: TargetedPointerEvent<HTMLElement>, activate: () => boolean): void {
@@ -209,10 +212,67 @@ function UnitPanel() {
   );
 }
 
+/** Scouting report, so counters can be placed before the wave lands. */
+function NextFoes() {
+  const foes = hud.nextFoes.value;
+  if (!foes.length || tutorialOpen.value) return null;
+  return (
+    <div class="next-foes">
+      <span>{T.nextFoes}</span>
+      <ul>
+        {foes.map((foe) => (
+          <li key={foeKey(foe)} title={ENEMY_TEXT[foe.enemy].name}><FoeIcon foe={foe} size={26} /></li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function EnemyPanel() {
+  const target = hud.enemy.value;
+  if (!target) return null;
+  const { name, ability } = ENEMY_TEXT[target.enemy];
+  const { ward } = target;
+  // While a shield is up, only its element decides what gets through.
+  const table = affinityOf(ENEMIES[target.enemy], target.element);
+  const through = (id: (typeof ELEMENT_ORDER)[number]) => (ward ? WARD_DAMAGE[matchup(id, ward)] : table[id]);
+  const weak = ELEMENT_ORDER.filter((id) => isWeak(through(id)));
+  const strong = ELEMENT_ORDER.filter((id) => (ward ? id === ward : isResisted(through(id))));
+  const perk = target.infused && target.element ? target.element : null;
+  return (
+    <aside class="unit-panel enemy-panel" aria-label={name}>
+      <header>
+        <h2>{name}</h2>
+        <Button kind="close" title={T.close} onClick={() => battleScene()?.selectUnit(null)} />
+      </header>
+      {target.element ? <ElementTag id={target.element} /> : <span class="hint">{T.noElement}</span>}
+      <div class="meter meter-hp meter-foe"><i style={{ transform: `scaleX(${target.hp / target.maxHp})` }} /></div>
+      <dl>
+        <dt>{T.hp}</dt><dd>{target.hp}/{target.maxHp}</dd>
+        {ward && <><dt>{T.ward}</dt><dd>{target.wardHp}</dd></>}
+      </dl>
+      <p class="affinity">{T.weakTo}: {weak.length ? weak.map((id) => <ElementTag key={id} id={id} compact />) : T.none}</p>
+      <p class="affinity">{T.resists}: {strong.length ? strong.map((id) => <ElementTag key={id} id={id} compact />) : T.none}</p>
+      <p>{perk ? INFUSION_TEXT[perk] : ability}</p>
+    </aside>
+  );
+}
+
 function PauseMenu({ levelId }: { levelId: string }) {
   return (
     <Modal label={T.paused} onClose={() => setPaused(false)} class="pause">
       <h2>{T.paused}</h2>
+      {hud.missions.value.length > 0 && (
+        <ul class="missions" aria-label={T.missions}>
+          {hud.missions.value.map(({ mission, value, met, claimed }) => (
+            // A limit is only met once the battle is won, so it never shows a tick here.
+            <Mission
+              key={mission.kind} mission={mission} done={claimed || (met && !isLimit(mission) && mission.kind !== 'barrier')}
+              note={claimed ? undefined : mission.kind === 'barrier' ? `${value}%` : `${value}/${mission.count}`}
+            />
+          ))}
+        </ul>
+      )}
       <Button kind="primary" icon="play" onClick={() => setPaused(false)}>{T.resume}</Button>
       <Button icon="retry" onClick={() => startBattle(levelId)}>{T.retry}</Button>
       <Button icon="cog" onClick={() => (settingsOpen.value = true)}>{T.settings}</Button>
@@ -230,7 +290,9 @@ export function BattleHud() {
     <div class="battle">
       <TopBar />
       <Traits />
+      <NextFoes />
       <UnitPanel />
+      <EnemyPanel />
       <Tutorial levelId={current.levelId} />
       {aiming && <p class="aiming">{aiming}</p>}
       <div class="tray">
