@@ -66,7 +66,7 @@ export const MINION_TEXT: Record<MinionId, { name: string; title: string; abilit
   },
   goblin: {
     name: 'Gộc Chùy Gai', title: 'Dũng sĩ yêu tinh',
-    ability: 'Vung chùy gai đánh mạnh kẻ địch ngay trước mặt.',
+    ability: 'Vung chùy gai đánh mạnh kẻ địch trong 2 ô phía trước.',
     lore: 'Từng là kẻ trộm bánh nướng. Nay thề bảo vệ lò bánh ấy bằng cả mạng sống.',
   },
   kitsune: {

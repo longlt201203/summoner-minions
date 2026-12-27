@@ -10,7 +10,7 @@ export const MINIONS: Record<MinionId, MinionDef> = {
   goblin: {
     id: 'goblin', role: 'melee', element: 'nature', traits: ['guardian'],
     cost: 75, cooldown: 6, hp: 340, armor: 0.1,
-    attack: { kind: 'melee', element: 'nature', power: 42, interval: 1.35, windup: 0.5, range: 1.25, lanes: 'row', hitsAir: false },
+    attack: { kind: 'melee', element: 'nature', power: 42, interval: 1.35, windup: 0.5, range: 2.25, lanes: 'row', hitsAir: false },
     visual: { sprite: 'goblin', scale: 0.46 },
   },
   kitsune: {
