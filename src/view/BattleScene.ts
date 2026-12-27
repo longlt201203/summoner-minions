@@ -428,7 +428,10 @@ export class BattleScene extends Phaser.Scene {
     });
 
     events.on('breath', ({ unit, length }) => {
-      fx.breath(unit.attack.element, toStageX(unit.x), unit.row, length);
+      const reach = unit.attack.lanes === 'row' ? 0 : 1;
+      for (let row = Math.max(0, unit.row - reach); row <= Math.min(ROWS - 1, unit.row + reach); row++) {
+        fx.breath(unit.attack.element, toStageX(unit.x), row, length);
+      }
       playElement(unit.attack.element);
     });
     events.on('chain', ({ points, element }) => {

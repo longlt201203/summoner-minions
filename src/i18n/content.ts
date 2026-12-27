@@ -86,7 +86,7 @@ export const MINION_TEXT: Record<MinionId, { name: string; title: string; abilit
   },
   ember: {
     name: 'Hỏa Long', title: 'Rồng than hồng',
-    ability: 'Phun lửa thiêu mọi kẻ địch trong 3 ô phía trước.',
+    ability: 'Phun lửa thiêu mọi kẻ địch trong 2 ô phía trước, trên cả ba hàng.',
     lore: 'Hay hắt hơi. Rèm cửa nhà Nguyệt An đã thay bốn lần.',
   },
   thorn: {
@@ -106,7 +106,7 @@ export const MINION_TEXT: Record<MinionId, { name: string; title: string; abilit
   },
   frost: {
     name: 'Băng Long', title: 'Hơi thở mùa đông',
-    ability: 'Phả hàn khí đóng băng mọi kẻ địch trong 3 ô phía trước.',
+    ability: 'Phả hàn khí đóng băng mọi kẻ địch trong 2 ô phía trước, trên cả ba hàng.',
     lore: 'Mùa hè là mùa rồng này được yêu quý nhất làng.',
   },
   phoenix: {

@@ -41,7 +41,7 @@ export const MINIONS: Record<MinionId, MinionDef> = {
     id: 'ember', role: 'elemental', element: 'fire', traits: ['dragon'],
     cost: 175, cooldown: 8, hp: 240, armor: 0,
     attack: {
-      kind: 'breath', element: 'fire', power: 38, interval: 1.8, windup: 0.4, range: 3.4, lanes: 'row', hitsAir: true,
+      kind: 'breath', element: 'fire', power: 38, interval: 1.8, windup: 0.4, range: 1.9, lanes: 'near', hitsAir: true,
       status: [{ id: 'burn', duration: 3, power: 9 }],
     },
     visual: { sprite: 'dragon_ember', scale: 1.3, hover: 40 },
@@ -66,15 +66,15 @@ export const MINIONS: Record<MinionId, MinionDef> = {
   },
   storm: {
     id: 'storm', role: 'elemental', element: 'storm', traits: ['dragon'],
-    cost: 225, cooldown: 10, hp: 220, armor: 0,
+    cost: 300, cooldown: 10, hp: 220, armor: 0,
     attack: { kind: 'chain', element: 'storm', power: 44, interval: 1.9, windup: 0.4, range: 6, lanes: 'near', hitsAir: true, jumps: 2 },
     visual: { sprite: 'dragon_storm', scale: 1.3, hover: 40 },
   },
   frost: {
     id: 'frost', role: 'control', element: 'frost', traits: ['dragon'],
-    cost: 200, cooldown: 11, hp: 250, armor: 0,
+    cost: 175, cooldown: 11, hp: 250, armor: 0,
     attack: {
-      kind: 'breath', element: 'frost', power: 26, interval: 2.8, windup: 0.4, range: 3.6, lanes: 'row', hitsAir: true,
+      kind: 'breath', element: 'frost', power: 26, interval: 2.8, windup: 0.4, range: 1.9, lanes: 'near', hitsAir: true,
       status: [{ id: 'freeze', duration: 1.1 }, { id: 'chill', duration: 3.5, power: 0.4 }],
     },
     visual: { sprite: 'dragon_frost', scale: 1.3, hover: 40 },
