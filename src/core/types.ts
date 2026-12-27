@@ -2,7 +2,7 @@ import type { SceneryId } from '../data/scenery';
 
 export type ElementId = 'fire' | 'frost' | 'nature' | 'storm' | 'light' | 'shadow';
 
-export type RoleId = 'melee' | 'ranged' | 'tank' | 'healer' | 'mana' | 'elemental' | 'control' | 'support' | 'assassin';
+export type RoleId = 'melee' | 'ranged' | 'tank' | 'mana' | 'elemental' | 'control' | 'support' | 'assassin';
 
 export type TraitId = 'dragon' | 'spirit' | 'guardian';
 
@@ -37,7 +37,7 @@ export interface StatusApplication {
   power?: number;
 }
 
-export type AttackKind = 'melee' | 'projectile' | 'breath' | 'chain' | 'strike' | 'wave' | 'heal' | 'mana';
+export type AttackKind = 'melee' | 'projectile' | 'breath' | 'chain' | 'strike' | 'wave' | 'mana';
 
 /** Which rows an attack may pick targets from, relative to the attacker. */
 export type LaneReach = 'row' | 'near' | 'any';
@@ -45,7 +45,7 @@ export type LaneReach = 'row' | 'near' | 'any';
 export interface AttackDef {
   kind: AttackKind;
   element: ElementId;
-  /** Damage, healing, or mana produced, depending on `kind`. */
+  /** Damage, or mana produced, depending on `kind`. */
   power: number;
   /** Seconds between attacks. */
   interval: number;

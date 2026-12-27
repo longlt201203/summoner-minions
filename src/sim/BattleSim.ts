@@ -400,7 +400,6 @@ export class BattleSim {
 
   private hasTarget(unit: Unit): boolean {
     if (unit.attack.kind === 'mana') return this.mana < MAX_MANA;
-    if (unit.attack.kind === 'heal') return this.pickWounded(unit) !== null;
     return this.pickTarget(unit) !== null;
   }
 
@@ -433,22 +432,7 @@ export class BattleSim {
     return best;
   }
 
-  private pickWounded(healer: Unit): Unit | null {
-    let best: Unit | null = null;
-    let lowest = 0.995;
-    for (const unit of this.units.values()) {
-      if (unit.egg > 0 || Math.abs(unit.row - healer.row) > healer.attack.range) continue;
-      if (Math.abs(unit.col - healer.col) > healer.attack.range) continue;
-      const ratio = unit.hp / unit.maxHp;
-      if (ratio < lowest) {
-        lowest = ratio;
-        best = unit;
-      }
-    }
-    return best;
-  }
-
-  /** What one attack deals, heals or brews. Field bonuses do not speed up the mana economy. */
+  /** What one attack deals or brews. Field bonuses do not speed up the mana economy. */
   powerOf(unit: Unit): number {
     return unit.attack.kind === 'mana' ? unit.attack.power : unit.attack.power * (1 + unit.bonus.power);
   }
@@ -460,11 +444,6 @@ export class BattleSim {
 
     if (attack.kind === 'mana') {
       this.gainMana(power, unit.x, unit.row);
-      return;
-    }
-    if (attack.kind === 'heal') {
-      const wounded = this.pickWounded(unit);
-      if (wounded) this.healUnit(wounded, power);
       return;
     }
 

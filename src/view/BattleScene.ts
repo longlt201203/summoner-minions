@@ -561,7 +561,7 @@ export class BattleScene extends Phaser.Scene {
     if (spell) return SPELLS[spell].element;
     const card = hud.selectedCard.value;
     const attack = card ? MINIONS[card].attack : this.sim.units.get(this.selectedUnitId)?.attack;
-    return !attack || attack.kind === 'mana' || attack.kind === 'heal' ? null : attack.element;
+    return !attack || attack.kind === 'mana' ? null : attack.element;
   }
 
   private updateUnits(time: number): void {
@@ -716,10 +716,8 @@ export class BattleScene extends Phaser.Scene {
       for (let c = 0; c < COLS; c++) {
         const dr = Math.abs(r - row);
         const inside =
-          attack.kind === 'heal'
-            ? dr <= attack.range && Math.abs(c - col) <= attack.range
-            : attack.lanes === 'any' ||
-              ((attack.lanes === 'row' ? dr === 0 : dr <= 1) && c >= col && c - col - 0.5 <= attack.range - 0.4);
+          attack.lanes === 'any' ||
+          ((attack.lanes === 'row' ? dr === 0 : dr <= 1) && c >= col && c - col - 0.5 <= attack.range - 0.4);
         if (inside) g.fillRoundedRect(BOARD_X + c * TILE_W + 3, BOARD_Y + r * TILE_H + 3, TILE_W - 6, TILE_H - 6, 9);
       }
     }

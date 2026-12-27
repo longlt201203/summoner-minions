@@ -105,7 +105,7 @@ function Minions() {
             <div><dt>{T.cost}</dt><dd>{def.cost}</dd></div>
             <div><dt>{T.rest}</dt><dd>{T.seconds(def.cooldown)}</dd></div>
             <div><dt>{T.hp}</dt><dd>{def.hp}</dd></div>
-            <div><dt>{attack.kind === 'heal' ? T.healing : attack.kind === 'mana' ? T.manaOut : T.power}</dt><dd>{attack.power}</dd></div>
+            <div><dt>{attack.kind === 'mana' ? T.manaOut : T.power}</dt><dd>{attack.power}</dd></div>
             <div><dt>{T.interval}</dt><dd>{T.seconds(attack.interval)}</dd></div>
             {attack.kind !== 'mana' && <div><dt>{T.range}</dt><dd>{attack.lanes === 'any' ? T.rangeAny : T.tiles(attack.range)}</dd></div>}
           </dl>

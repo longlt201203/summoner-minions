@@ -97,7 +97,6 @@ export const T = {
   priority: 'Ưu tiên',
   hp: 'Máu',
   power: 'Sức mạnh',
-  healing: 'Hồi máu',
   manaOut: 'Ma lực tạo ra',
   interval: 'Nhịp ra đòn',
   seconds: (n: number) => `${n.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} giây`,

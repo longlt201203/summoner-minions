@@ -44,7 +44,7 @@ export const MISSION_TEXT: Record<MissionKind, (count: number) => string> = {
 };
 
 export const ROLE_TEXT: Record<RoleId, string> = {
-  melee: 'Cận chiến', ranged: 'Tầm xa', tank: 'Đỡ đòn', healer: 'Hồi phục', mana: 'Tạo ma lực',
+  melee: 'Cận chiến', ranged: 'Tầm xa', tank: 'Đỡ đòn', mana: 'Tạo ma lực',
   elemental: 'Nguyên tố', control: 'Khống chế', support: 'Hỗ trợ', assassin: 'Sát thủ',
 };
 
@@ -80,8 +80,8 @@ export const MINION_TEXT: Record<MinionId, { name: string; title: string; abilit
     lore: 'Ngủ quên ba trăm năm giữa thung lũng. Chim vẫn làm tổ trên vai ông.',
   },
   unicorn: {
-    name: 'Kỳ Lân Nguyệt', title: 'Ánh trăng chữa lành',
-    ability: 'Hồi máu cho đồng minh bị thương nặng nhất ở các ô xung quanh.',
+    name: 'Kỳ Lân Nguyệt', title: 'Ánh trăng xua bóng tối',
+    ability: 'Phóng cầu nguyệt quang dọc theo hàng, nổ lan lên địch đứng gần nhau. Bắn được địch bay.',
     lore: 'Bước chân của nàng khiến hoa dạ lan nở giữa mùa đông.',
   },
   ember: {

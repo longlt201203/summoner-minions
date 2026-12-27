@@ -181,7 +181,7 @@ function UnitPanel() {
       <div class="meter meter-hp"><i style={{ transform: `scaleX(${unit.hp / unit.maxHp})` }} /></div>
       <dl>
         <dt>{T.hp}</dt><dd>{unit.hp}/{unit.maxHp}</dd>
-        <dt>{kind === 'heal' ? T.healing : kind === 'mana' ? T.manaOut : T.power}</dt>
+        <dt>{kind === 'mana' ? T.manaOut : T.power}</dt>
         <dd>{unit.power}{unit.bonusPercent > 0 && kind !== 'mana' && <em> (+{unit.bonusPercent}%)</em>}</dd>
       </dl>
       <p>{text.ability}</p>

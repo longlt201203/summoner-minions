@@ -22,7 +22,6 @@ import bomb from '~icons/game-icons/unlit-bomb';
 import heart from '~icons/game-icons/hearts';
 import heartPlus from '~icons/game-icons/heart-plus';
 import hornedHelm from '~icons/game-icons/horned-helm';
-import healing from '~icons/game-icons/healing';
 import hourglass from '~icons/game-icons/hourglass';
 import infinity from '~icons/game-icons/infinity';
 import leaf from '~icons/game-icons/oak-leaf';
@@ -55,7 +54,7 @@ import type { ElementId, MutationId, RoleId, SpellId, TalentId, TraitId } from '
 
 const ICONS = {
   anvil, aura, back, bomb, book, broadsword, cancel, castle, check, checkedShield, cog, crossedSwords, crystal, darkSquad, dragonHead, eclipse, exit,
-  fallingStar, fangs, fastForward, flame, healing, heart, heartPlus, hornedHelm, hourglass, infinity, leaf, lightning, magicShield, map, moon, padlock, pause, play,
+  fallingStar, fangs, fastForward, flame, heart, heartPlus, hornedHelm, hourglass, infinity, leaf, lightning, magicShield, map, moon, padlock, pause, play,
   retry, scroll, shield, skull, snow, spectre, sprint, star, swirl, sun, talk, target, trophy, upgrade, wave, wing, wolf, yinYang,
 };
 export type IconName = keyof typeof ICONS;
@@ -70,7 +69,7 @@ export const MUTATION_ICON: Record<MutationId, IconName> = {
   undying: 'heartPlus',
 };
 export const ROLE_ICON: Record<RoleId, IconName> = {
-  melee: 'broadsword', ranged: 'target', tank: 'shield', healer: 'healing', mana: 'swirl', elemental: 'aura',
+  melee: 'broadsword', ranged: 'target', tank: 'shield', mana: 'swirl', elemental: 'aura',
   control: 'wave', support: 'star', assassin: 'skull',
 };
 export const TRAIT_ICON: Record<TraitId, IconName> = { dragon: 'dragonHead', spirit: 'wolf', guardian: 'shield' };

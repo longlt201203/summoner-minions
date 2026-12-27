@@ -29,9 +29,12 @@ export const MINIONS: Record<MinionId, MinionDef> = {
     visual: { sprite: 'golem', scale: 0.4 },
   },
   unicorn: {
-    id: 'unicorn', role: 'healer', element: 'light', traits: ['spirit'],
+    id: 'unicorn', role: 'ranged', element: 'light', traits: ['spirit'],
     cost: 125, cooldown: 10, hp: 220, armor: 0,
-    attack: { kind: 'heal', element: 'light', power: 60, interval: 2.6, windup: 0.5, range: 1.5, lanes: 'near', hitsAir: false },
+    attack: {
+      kind: 'projectile', element: 'light', power: 34, interval: 1.9, windup: 0.5, range: 9, lanes: 'row', hitsAir: true,
+      projectileSpeed: 8, splash: 0.7,
+    },
     visual: { sprite: 'unicorn', scale: 1.6 },
   },
   ember: {

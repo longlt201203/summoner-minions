@@ -25,7 +25,7 @@ function goodAgainst(foes: Foe[]): ElementId[] {
   return [...votes].sort((a, b) => b[1] - a[1]).map(([element]) => element);
 }
 
-const dealsDamage = (id: MinionId): boolean => !['mana', 'heal'].includes(MINIONS[id].attack.kind);
+const dealsDamage = (id: MinionId): boolean => MINIONS[id].attack.kind !== 'mana';
 
 export function Prep({ levelId }: { levelId: string }) {
   const level = getLevel(levelId);
