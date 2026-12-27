@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import {
-  BOARD_X, BOARD_Y, COLS, RENDER_SCALE, ROWS, STAGE_H, STAGE_W, TILE_H, TILE_W,
+  BOARD_X, BOARD_Y, COLS, hexCss, RENDER_SCALE, ROWS, STAGE_H, STAGE_W, TILE_H, TILE_W,
 } from '../core/constants';
 import { createRng, type Rng } from '../core/rng';
 import type { BiomeId, ElementId, MutationId } from '../core/types';
