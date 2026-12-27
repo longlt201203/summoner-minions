@@ -9,10 +9,10 @@ import { MINIONS } from '../data/minions';
 import { isLimit } from '../data/missions';
 import { SPELLS } from '../data/spells';
 import { battle, battleScene, clientToStage, openMenu, setPaused, startBattle } from '../game';
-import { ENEMY_TEXT, INFUSION_TEXT, MINION_TEXT, PRIORITY_TEXT, SPELL_TEXT, TRAIT_TEXT } from '../i18n/content';
+import { ENEMY_TEXT, INFUSION_TEXT, MINION_TEXT, MUTATION_TEXT, PRIORITY_TEXT, SPELL_TEXT, TRAIT_TEXT } from '../i18n/content';
 import { T } from '../i18n/ui';
 import { hud, loadout, screen, settingsOpen, spells } from '../state/store';
-import { Button, ElementTag, FoeIcon, MinionIcon, Mission, Modal, SpellArt } from './common';
+import { Button, ElementTag, FoeIcon, MinionIcon, Mission, Modal, MutationChip, SpellArt } from './common';
 import { Icon, TRAIT_ICON } from './icons';
 import { Tutorial, tutorialOpen, tutorialTarget } from './Tutorial';
 import { chooseCard, chooseSpell, cycleSpeed } from './commands';
@@ -213,6 +213,9 @@ function NextFoes() {
         {foes.map((foe) => (
           <li key={foeKey(foe)} title={ENEMY_TEXT[foe.enemy].name}><FoeIcon foe={foe} size={26} /></li>
         ))}
+        {hud.nextMutants.value.map(({ id, count }) => (
+          <li key={id} title={`${MUTATION_TEXT[id].name}: ${MUTATION_TEXT[id].effect}`}><MutationChip id={id} count={count} /></li>
+        ))}
       </ul>
     </div>
   );
@@ -244,6 +247,12 @@ function EnemyPanel() {
       <p class="affinity">{T.weakTo}: {weak.length ? weak.map((id) => <ElementTag key={id} id={id} compact />) : T.none}</p>
       <p class="affinity">{T.resists}: {strong.length ? strong.map((id) => <ElementTag key={id} id={id} compact />) : T.none}</p>
       <p>{perk ? INFUSION_TEXT[perk] : ability}</p>
+      {target.mutation && (
+        <p class="mutation-note">
+          <MutationChip id={target.mutation} />
+          <span><b>{MUTATION_TEXT[target.mutation].name}:</b> {MUTATION_TEXT[target.mutation].effect}</span>
+        </p>
+      )}
     </aside>
   );
 }

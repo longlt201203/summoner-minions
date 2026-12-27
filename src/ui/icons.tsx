@@ -1,3 +1,4 @@
+import anvil from '~icons/game-icons/anvil';
 import aura from '~icons/game-icons/aura';
 import back from '~icons/game-icons/return-arrow';
 import book from '~icons/game-icons/spell-book';
@@ -15,8 +16,12 @@ import eclipse from '~icons/game-icons/evil-moon';
 import exit from '~icons/game-icons/exit-door';
 import fallingStar from '~icons/game-icons/meteor-impact';
 import fastForward from '~icons/game-icons/fast-forward-button';
+import fangs from '~icons/game-icons/fangs';
 import flame from '~icons/game-icons/flame';
+import bomb from '~icons/game-icons/unlit-bomb';
 import heart from '~icons/game-icons/hearts';
+import heartPlus from '~icons/game-icons/heart-plus';
+import hornedHelm from '~icons/game-icons/horned-helm';
 import healing from '~icons/game-icons/healing';
 import hourglass from '~icons/game-icons/hourglass';
 import infinity from '~icons/game-icons/infinity';
@@ -33,6 +38,8 @@ import shield from '~icons/game-icons/bordered-shield';
 import skull from '~icons/game-icons/death-skull';
 import snow from '~icons/game-icons/snowflake-2';
 import scroll from '~icons/game-icons/scroll-unfurled';
+import spectre from '~icons/game-icons/spectre';
+import sprint from '~icons/game-icons/sprint';
 import star from '~icons/game-icons/round-star';
 import swirl from '~icons/game-icons/magic-swirl';
 import sun from '~icons/game-icons/sun';
@@ -44,12 +51,12 @@ import wave from '~icons/game-icons/wave-crest';
 import wing from '~icons/game-icons/feathered-wing';
 import wolf from '~icons/game-icons/wolf-head';
 import yinYang from '~icons/game-icons/yin-yang';
-import type { ElementId, RoleId, SpellId, TalentId, TraitId } from '../core/types';
+import type { ElementId, MutationId, RoleId, SpellId, TalentId, TraitId } from '../core/types';
 
 const ICONS = {
-  aura, back, book, broadsword, cancel, castle, check, checkedShield, cog, crossedSwords, crystal, darkSquad, dragonHead, eclipse, exit,
-  fallingStar, fastForward, flame, healing, heart, hourglass, infinity, leaf, lightning, magicShield, map, moon, padlock, pause, play,
-  retry, scroll, shield, skull, snow, star, swirl, sun, talk, target, trophy, upgrade, wave, wing, wolf, yinYang,
+  anvil, aura, back, bomb, book, broadsword, cancel, castle, check, checkedShield, cog, crossedSwords, crystal, darkSquad, dragonHead, eclipse, exit,
+  fallingStar, fangs, fastForward, flame, healing, heart, heartPlus, hornedHelm, hourglass, infinity, leaf, lightning, magicShield, map, moon, padlock, pause, play,
+  retry, scroll, shield, skull, snow, spectre, sprint, star, swirl, sun, talk, target, trophy, upgrade, wave, wing, wolf, yinYang,
 };
 export type IconName = keyof typeof ICONS;
 /** Raw SVG markup, for the canvas painter. */
@@ -57,6 +64,10 @@ export const iconSvg = (name: IconName): string => ICONS[name];
 
 export const ELEMENT_ICON: Record<ElementId, IconName> = {
   fire: 'flame', frost: 'snow', nature: 'leaf', storm: 'lightning', light: 'sun', shadow: 'eclipse',
+};
+export const MUTATION_ICON: Record<MutationId, IconName> = {
+  swift: 'sprint', steadfast: 'anvil', vampiric: 'fangs', volatile: 'bomb', evasive: 'spectre', commander: 'hornedHelm',
+  undying: 'heartPlus',
 };
 export const ROLE_ICON: Record<RoleId, IconName> = {
   melee: 'broadsword', ranged: 'target', tank: 'shield', healer: 'healing', mana: 'swirl', elemental: 'aura',

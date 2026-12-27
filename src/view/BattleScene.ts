@@ -2,19 +2,20 @@ import Phaser from 'phaser';
 import { playElement, playSfx } from '../audio/sfx';
 import { setMood } from '../audio/music';
 import {
-  BOARD_X, BOARD_Y, COLS, RENDER_SCALE, ROWS, STAGE_H, STAGE_W, stageToTile, TILE_H, TILE_W, toBodyY, toStageX, toStageY,
+  BOARD_X, BOARD_Y, COLS, hexCss, RENDER_SCALE, ROWS, STAGE_H, STAGE_W, stageToTile, TILE_H, TILE_W, toBodyY, toStageX, toStageY,
 } from '../core/constants';
-import type { AttackDef, ElementId, MinionId, SpellId } from '../core/types';
+import type { AttackDef, ElementId, MinionId, MutationId, SpellId } from '../core/types';
 import { ELEMENTS, REACTIONS } from '../data/elements';
 import { foesIn } from '../data/levels';
 import { MINIONS } from '../data/minions';
+import { MUTATION_ORDER, MUTATIONS } from '../data/mutations';
 import { sceneryFile, sceneryKey } from '../data/scenery';
 import { SPELLS } from '../data/spells';
-import { ELEMENT_TEXT, ENEMY_TEXT, REACTION_TEXT } from '../i18n/content';
+import { ELEMENT_TEXT, ENEMY_TEXT, MUTATION_TEXT, REACTION_TEXT } from '../i18n/content';
 import type { Expression } from '../i18n/dialogues';
 import { T } from '../i18n/ui';
 import type { BattleSim } from '../sim/BattleSim';
-import type { Enemy, Unit } from '../sim/model';
+import type { Enemy, Projectile, Unit } from '../sim/model';
 import { hud, markEnemySeen, save, showBanner, showToast } from '../state/store';
 import { addMotes } from './ambience';
 import { ActorView } from './ActorView';
@@ -340,6 +341,11 @@ export class BattleScene extends Phaser.Scene {
     events.on('enemySpawn', ({ enemy }) => {
       this.createEnemyView(enemy);
       markEnemySeen(enemy.def.id);
+      if (enemy.mutation) {
+        // Enemies arrive just off stage, so the name is pulled back into view.
+        const x = Math.min(toStageX(enemy.x), STAGE_W - 70);
+        fx.text(x, toBodyY(enemy.row) - 34, MUTATION_TEXT[enemy.mutation].name, hexCss(MUTATIONS[enemy.mutation].color), 20, 1600);
+      }
     });
     events.on('enemyAttack', ({ enemy }) => {
       this.enemyViews.get(enemy.id)?.act('attack', enemy.def.attackWindup);
@@ -373,6 +379,16 @@ export class BattleScene extends Phaser.Scene {
     events.on('enraged', ({ enemy }) => {
       fx.ring(toStageX(enemy.x), toBodyY(enemy.row), 70, 0xff5a4a);
       fx.burst('fire', toStageX(enemy.x), toBodyY(enemy.row), 14);
+    });
+    events.on('dodged', ({ enemy }) =>
+      fx.text(toStageX(enemy.x), toBodyY(enemy.row) - 20, T.dodged, hexCss(MUTATIONS.evasive.color), 17, 600));
+    events.on('revived', ({ enemy }) => {
+      const x = toStageX(enemy.x);
+      const y = toBodyY(enemy.row);
+      fx.ring(x, y, 90, MUTATIONS.undying.color, 520);
+      fx.burst('nature', x, y, 22);
+      fx.text(x, y - 46, MUTATION_TEXT.undying.name, hexCss(MUTATIONS.undying.color), 20, 1000);
+      playSfx('reaction', 120);
     });
     events.on('wardRaised', ({ enemy }) => {
       if (!enemy.ward) return;
@@ -452,8 +468,7 @@ export class BattleScene extends Phaser.Scene {
     });
     events.on('reaction', ({ x, row, reaction }) => {
       const def = REACTIONS.find((r) => r.id === reaction)!;
-      const css = `#${def.color.toString(16).padStart(6, '0')}`;
-      fx.text(toStageX(x), toBodyY(row) - 46, REACTION_TEXT[reaction].name, css, 21, 1000);
+      fx.text(toStageX(x), toBodyY(row) - 46, REACTION_TEXT[reaction].name, hexCss(def.color), 21, 1000);
       fx.ring(toStageX(x), toBodyY(row), 62, def.color, 340);
       playSfx('reaction', 120);
     });
@@ -531,6 +546,7 @@ export class BattleScene extends Phaser.Scene {
     actor.container.setPosition(toStageX(enemy.x), toStageY(enemy.row)).setDepth(DEPTH.actors + enemy.row * 8 + 4);
     this.enemyViews.set(enemy.id, actor);
     this.dressEnemy(enemy, actor);
+    if (enemy.mutation) actor.setMutation(enemy.mutation);
   }
 
   private dressEnemy(enemy: Enemy, actor: ActorView): void {
@@ -584,6 +600,10 @@ export class BattleScene extends Phaser.Scene {
   private updateProjectiles(): void {
     for (const p of this.sim.projectiles.values()) {
       let image = this.projectileViews.get(p.id);
+      if (p.blade) {
+        this.updateBlade(p, image);
+        continue;
+      }
       if (!image) {
         image = this.add
           .image(0, 0, 'fx/glow').setTint(ELEMENTS[p.element].color).setBlendMode(Phaser.BlendModes.ADD)
@@ -600,6 +620,30 @@ export class BattleScene extends Phaser.Scene {
       image.destroy();
       this.projectileViews.delete(id);
     }
+  }
+
+  /** Ảnh Long's scythe: it swings wide, turns along its path and leaves shadows behind. */
+  private updateBlade(p: Projectile, existing: Phaser.GameObjects.Image | undefined): void {
+    // Some blades swing over the target line and some under it.
+    const swing = Math.sin(p.progress * Math.PI) * (p.id % 2 ? 46 : -46);
+    const x = toStageX(p.x);
+    const y = toBodyY(p.row) + swing;
+    if (!existing) {
+      const image = this.add
+        .image(x, y, 'fx/blade').setTint(ELEMENTS[p.element].color).setBlendMode(Phaser.BlendModes.ADD)
+        .setDepth(DEPTH.projectiles).setDisplaySize(64, 64)
+        .setRotation(Math.atan2(toBodyY(p.targetRow) - y, toStageX(p.targetX) - x));
+      this.projectileViews.set(p.id, image);
+      this.effects.glow(x, y, 90, ELEMENTS[p.element].color);
+      playElement(p.element);
+      return;
+    }
+    const dx = x - existing.x;
+    const dy = y - existing.y;
+    if (Math.hypot(dx, dy) > 0.5) existing.setRotation(Math.atan2(dy, dx));
+    existing.setPosition(x, y);
+    this.effects.afterimage(existing);
+    this.effects.trail(p.element, x, y);
   }
 
   private updateBarrier(time: number): void {
@@ -705,6 +749,7 @@ export class BattleScene extends Phaser.Scene {
       this.previewed = sim.waveIndex + 1;
       const next = sim.waveAt(this.previewed);
       hud.nextFoes.value = next ? foesIn([next]) : [];
+      hud.nextMutants.value = next ? tallyMutations(sim.mutantsAt(this.previewed).map(({ mutation }) => mutation)) : [];
     }
     this.syncEnemyPanel();
 
@@ -731,12 +776,15 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
     const next = {
-      id: enemy.id, enemy: enemy.def.id, element: enemy.element, infused: enemy.infused,
+      id: enemy.id, enemy: enemy.def.id, element: enemy.element, infused: enemy.infused, mutation: enemy.mutation,
       hp: Math.ceil(enemy.hp), maxHp: enemy.maxHp, ward: enemy.ward?.element ?? null, wardHp: Math.ceil(enemy.ward?.hp ?? 0),
     };
     if (!previous || !sameRecord(next, previous)) hud.enemy.value = next;
   }
 }
+
+const tallyMutations = (mutations: MutationId[]): { id: MutationId; count: number }[] =>
+  MUTATION_ORDER.map((id) => ({ id, count: mutations.filter((other) => other === id).length })).filter(({ count }) => count > 0);
 
 const quantize = (ratio: number): number => Math.ceil(ratio * 50) / 50;
 

@@ -152,6 +152,17 @@ export class Effects {
     this.scene.tweens.add({ targets: g, alpha: 0, duration: 220, onComplete: () => g.destroy() });
   }
 
+  /** Fading copy left behind by a shadow blade. */
+  afterimage(blade: Phaser.GameObjects.Image): void {
+    if (this.options.reduced()) return;
+    const ghost = this.scene.add
+      .image(blade.x, blade.y, 'fx/blade').setTint(blade.tintTopLeft).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.4)
+      .setDepth(DEPTH.projectiles - 1).setRotation(blade.rotation).setDisplaySize(blade.displayWidth, blade.displayHeight);
+    this.scene.tweens.add({
+      targets: ghost, alpha: 0, scale: ghost.scale * 0.5, duration: 240, onComplete: () => ghost.destroy(),
+    });
+  }
+
   slash(x: number, y: number, color: number): void {
     const g = this.scene.add.graphics({ x, y }).setDepth(DEPTH.effects).setBlendMode(Phaser.BlendModes.ADD);
     for (const angle of [-0.7, 0.75]) {

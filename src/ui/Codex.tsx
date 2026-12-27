@@ -5,11 +5,12 @@ import { ELEMENT_ORDER, ELEMENTS, OVERCOMES, REACTIONS, TRAITS } from '../data/e
 import { affinityOf, ENEMIES, ENEMY_ORDER, isResisted, isWeak } from '../data/enemies';
 import { actOf, ACTS, LEVELS } from '../data/levels';
 import { MINION_ORDER, MINIONS } from '../data/minions';
+import { MUTATION_ORDER } from '../data/mutations';
 import { SPELL_ORDER, SPELLS } from '../data/spells';
 import { openMenu, replayStory } from '../game';
 import {
-  ACT_TEXT, ELEMENT_TEXT, ENEMY_TEXT, INFUSION_TEXT, LEVEL_TEXT, MINION_TEXT, REACTION_TEXT, ROLE_TEXT, SPEAKER_TEXT,
-  SPELL_TEXT, TRAIT_TEXT,
+  ACT_TEXT, ELEMENT_TEXT, ENEMY_TEXT, INFUSION_TEXT, LEVEL_TEXT, MINION_TEXT, MUTATION_TEXT, REACTION_TEXT, ROLE_TEXT,
+  SPEAKER_TEXT, SPELL_TEXT, TRAIT_TEXT,
 } from '../i18n/content';
 import { INTRO, OUTRO } from '../i18n/dialogues';
 import { CHARACTER_LORE, ENEMY_LORE, MINION_STORY, type CharacterId } from '../i18n/lore';
@@ -17,11 +18,11 @@ import { T } from '../i18n/ui';
 import { bondLevel } from '../state/bond';
 import { minions, save } from '../state/store';
 import { playSfx } from '../audio/sfx';
-import { Button, ElementTag, EnemyIcon, Face, MinionIcon, Page, SpellArt } from './common';
+import { Button, ElementTag, EnemyIcon, Face, MinionIcon, MutationChip, Page, SpellArt } from './common';
 import { ELEMENT_ICON, Icon, ROLE_ICON, TRAIT_ICON } from './icons';
 
-type Tab = 'characters' | 'journal' | 'minions' | 'enemies' | 'elements' | 'reactions' | 'synergies' | 'spells';
-const TABS: Tab[] = ['characters', 'journal', 'minions', 'enemies', 'elements', 'reactions', 'synergies', 'spells'];
+type Tab = 'characters' | 'journal' | 'minions' | 'enemies' | 'mutations' | 'elements' | 'reactions' | 'synergies' | 'spells';
+const TABS: Tab[] = ['characters', 'journal', 'minions', 'enemies', 'mutations', 'elements', 'reactions', 'synergies', 'spells'];
 
 const tab = signal<Tab>('minions');
 const minionId = signal<MinionId>('kitsune');
@@ -220,6 +221,20 @@ const Elements = () => (
   </div>
 );
 
+const Mutations = () => (
+  <div class="scroll">
+    <p class="intro">{T.mutationsIntro}</p>
+    <ul class="reactions">
+      {MUTATION_ORDER.map((id) => (
+        <li key={id}>
+          <MutationChip id={id} />
+          <div><h3>{MUTATION_TEXT[id].name}</h3><p>{MUTATION_TEXT[id].effect}</p></div>
+        </li>
+      ))}
+    </ul>
+  </div>
+);
+
 const Reactions = () => (
   <div class="scroll">
     <p class="intro">{T.reactionsIntro}</p>
@@ -277,8 +292,8 @@ const Spells = () => (
 );
 
 const VIEWS: Record<Tab, () => JSX.Element> = {
-  characters: Characters, journal: Journal, minions: Minions, enemies: Enemies, elements: Elements, reactions: Reactions,
-  synergies: Synergies, spells: Spells,
+  characters: Characters, journal: Journal, minions: Minions, enemies: Enemies, mutations: Mutations, elements: Elements,
+  reactions: Reactions, synergies: Synergies, spells: Spells,
 };
 
 export function Codex() {

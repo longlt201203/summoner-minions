@@ -444,6 +444,10 @@ small { font-size: 0.8em; font-weight: 600; }
 .next-foes ul { display: flex; gap: 15px; padding-right: 7px; }
 .next-foes li { display: grid; pointer-events: auto; }
 .next-foes .element { font-size: 9.5px; }
+.mutation { flex: none; display: inline-flex; align-items: center; gap: 4px; color: var(--mutation); }
+.mutation .icon { display: grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; border: 1.5px solid; background: var(--night); }
+.reactions .mutation { font-size: 25px; }
+.mutation-note { display: flex; align-items: flex-start; gap: 8px; padding: 8px; border-radius: 8px; background: var(--paper-dark); }
 
 .tray {
   position: absolute;

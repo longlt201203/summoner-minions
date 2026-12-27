@@ -1,9 +1,10 @@
 import Phaser from 'phaser';
-import type { ElementId, StatusId, VisualDef } from '../core/types';
+import type { ElementId, MutationId, StatusId, VisualDef } from '../core/types';
 import { ELEMENTS } from '../data/elements';
 import { isResisted, isWeak } from '../data/enemies';
+import { MUTATIONS } from '../data/mutations';
 import { animKey, spriteDef, type AnimName, type SpriteDef } from '../data/sprites';
-import { elementBadgeKey } from './painter';
+import { elementBadgeKey, mutationBadgeKey } from './painter';
 
 const STATUS_TINT: [StatusId, number][] = [
   ['freeze', 0x7cc8ff], ['stun', 0xb8b2c8], ['burn', 0xffa27a], ['poison', 0xb0f08a], ['chill', 0xb6e2ff], ['weaken', 0xd9c3ff],
@@ -12,6 +13,7 @@ const FLASH_MS = 70;
 const BADGE_SIZE = 22;
 /** How far an infusion pulls the sprite toward its element's color. */
 const INFUSION_TINT = 0.6;
+const MUTANT_SCALE = 1.15;
 
 /** Sprite, ground shadow and health bar for one combatant. */
 export class ActorView {
@@ -28,6 +30,7 @@ export class ActorView {
   private baseTint: number;
   private badge: Phaser.GameObjects.Image | null = null;
   private badgeElement: ElementId | null = null;
+  private mutation: Phaser.GameObjects.Image[] = [];
   private ward: { bubble: Phaser.GameObjects.Image; bar: Phaser.GameObjects.Rectangle } | null = null;
   private flashUntil = 0;
   private tintState = -1;
@@ -113,6 +116,18 @@ export class ActorView {
     }
   }
 
+  /** Marks a mutant: a larger body, a glow at its feet and a badge right of the health bar. */
+  setMutation(mutation: MutationId): void {
+    const { scene } = this.container;
+    const width = Math.max(96, this.def.bounds.w * this.visual.scale * 1.3);
+    const glow = scene.add
+      .image(0, 0, 'fx/glow').setTint(MUTATIONS[mutation].color).setBlendMode(Phaser.BlendModes.ADD).setDisplaySize(width, width * 0.42);
+    const badge = scene.add
+      .image(this.barWidth / 2 + 14, this.topY, mutationBadgeKey(mutation)).setDisplaySize(BADGE_SIZE + 4, BADGE_SIZE + 4);
+    this.container.addAt(glow, 0).add(badge).setScale(MUTANT_SCALE);
+    this.mutation = [glow, badge];
+  }
+
   /** Swells the badge when the attack being aimed is strong here, and fades it when it is not. */
   setMatchup(multiplier: number | null): void {
     if (!this.badge) return;
@@ -171,6 +186,7 @@ export class ActorView {
     this.setHealth(0);
     this.setWard(null);
     this.badge?.setVisible(false);
+    for (const image of this.mutation) image.setVisible(false);
     this.updateTint(Infinity, new Map());
     this.setFrozen(false);
     this.held = true;

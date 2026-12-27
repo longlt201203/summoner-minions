@@ -2,7 +2,7 @@ import mitt from 'mitt';
 import { COLS, MAX_MANA, ROWS, SPAWN_X } from '../core/constants';
 import { createRng, shuffled, type Rng } from '../core/rng';
 import type {
-  AttackDef, ElementId, EnemyId, LevelDef, MinionId, SpellId, StatusApplication, TalentId, TargetPriority, TraitId, WaveDef,
+  AttackDef, ElementId, EnemyId, LevelDef, MinionId, MutationId, SpellId, StatusApplication, TalentId, TargetPriority, TraitId, WaveDef,
 } from '../core/types';
 import {
   ENEMY_MATCHUP_DAMAGE, findReaction, INFUSIONS, INNATE_REACTION_COOLDOWN, MARK_DURATION, matchup, REACTION_COOLDOWN,
@@ -11,6 +11,9 @@ import {
 import { affinityOf, ENEMIES, isResisted, isWeak } from '../data/enemies';
 import { endlessHpScale, endlessWave } from '../data/levels';
 import { MINIONS } from '../data/minions';
+import {
+  endlessMutants, MUTANT_BOUNTY, MUTANT_HEALTH, MUTATIONS, planMutants, type Mutant, type MutationDef,
+} from '../data/mutations';
 import type { MissionTally } from '../data/missions';
 import {
   BASE_BARRIER, BLESSING_BARRIER, BLIZZARD_FREEZE, MANA_PULSE, MANA_PULSE_INTERVAL, SPELLS, TALENTS,
@@ -44,6 +47,7 @@ interface QueuedSpawn {
   time: number;
   enemy: EnemyId;
   element: ElementId | null;
+  mutation: MutationId | null;
   row: number;
 }
 
@@ -87,6 +91,7 @@ export class BattleSim {
   private readonly options: BattleOptions;
   private readonly spellPower: number;
   private readonly counterPower: number;
+  private readonly mutants: Mutant[][];
   private queue: QueuedSpawn[] = [];
   private waveClock = 0;
   private waveSettled = false;
@@ -101,6 +106,7 @@ export class BattleSim {
     this.loadout = options.loadout;
     this.spells = options.spells;
     this.rng = createRng(options.seed);
+    this.mutants = planMutants(options.level, options.seed);
     const { talents } = options;
     this.maxBarrier = BASE_BARRIER + talents.barrier * TALENTS.barrier.step;
     this.barrier = this.maxBarrier;
@@ -130,6 +136,12 @@ export class BattleSim {
   /** The wave at `index`, or null past the last one. Endless waves are generated from the battle's seed. */
   waveAt(index: number): WaveDef | null {
     return this.level.endless ? endlessWave(index, this.options.seed) : this.level.waves[index] ?? null;
+  }
+
+  /** Which spawns of the wave at `index` carry a mutation. */
+  mutantsAt(index: number): Mutant[] {
+    if (!this.level.endless) return this.mutants[index] ?? [];
+    return endlessMutants(endlessWave(index, this.options.seed), index, this.options.seed);
   }
 
   /** How much of an element's damage gets through right now; an active shield answers for its bearer. */
@@ -269,7 +281,7 @@ export class BattleSim {
       this.waveClock += dt;
       while (this.queue.length && this.queue[0]!.time <= this.waveClock) {
         const spawn = this.queue.shift()!;
-        this.spawnEnemy(spawn.enemy, spawn.row, SPAWN_X, spawn.element);
+        this.spawnEnemy(spawn.enemy, spawn.row, SPAWN_X, spawn.element, spawn.mutation);
       }
       return;
     }
@@ -288,12 +300,14 @@ export class BattleSim {
     this.waveTimer = WAVE_TIMEOUT;
     this.waveSettled = false;
     const wave = this.waveAt(this.waveIndex)!;
+    const mutants = this.mutantsAt(this.waveIndex);
     this.queue = wave.groups
-      .flatMap((group) =>
+      .flatMap((group, at) =>
         Array.from({ length: group.count }, (_, i) => ({
           time: group.delay + i * group.interval,
           enemy: group.enemy,
           element: group.element ?? null,
+          mutation: mutants.find((mutant) => mutant.group === at && mutant.nth === i)?.mutation ?? null,
           row: group.rows ? group.rows[Math.floor(this.rng() * group.rows.length)]! : this.drawRow(),
         })),
       )
@@ -308,17 +322,20 @@ export class BattleSim {
     return this.rowBag.pop()!;
   }
 
-  private spawnEnemy(id: EnemyId, row: number, x: number, infusion: ElementId | null = null): void {
+  private spawnEnemy(
+    id: EnemyId, row: number, x: number, infusion: ElementId | null = null, mutation: MutationId | null = null,
+  ): void {
     const def = ENEMIES[id];
     const element = infusion ?? def.element ?? null;
     const perk: InfusionDef = infusion ? INFUSIONS[infusion] : {};
     const ward = Math.max(def.ward ?? 0, perk.ward ?? 0);
     const scale = this.level.endless ? endlessHpScale(this.waveIndex) : this.level.hpScale;
-    const maxHp = Math.round(def.hp * scale);
+    const maxHp = Math.round(def.hp * scale * (mutation ? MUTANT_HEALTH : 1));
     const enemy: Enemy = {
       id: this.nextId++, def, row, x, hp: maxHp, maxHp, cooldown: 0.2, windup: 0, targetId: 0, hits: 0,
       statuses: new Map(), element, infused: infusion !== null, affinity: affinityOf(def, element), ward: null,
       armor: Math.min(0.6, def.armor + (perk.armor ?? 0)),
+      mutation, aimedAt: 0, revived: false,
       mark: null, reactionCooldown: 0, innateCooldown: 0, controlImmunity: 0,
       charging: def.charge !== undefined, enraged: false, moving: true,
       mendTimer: def.mend?.interval ?? 0, summonTimer: def.summon?.interval ?? 0, shockTimer: def.shockwave?.interval ?? 0,
@@ -465,6 +482,7 @@ export class BattleSim {
         if (attack.splash) this.splash(target.x, target.row, attack.splash, power * 0.6, attack.element, status, unit, target.id);
         break;
       case 'projectile':
+      case 'strike':
         this.launch(unit, target, attack, power);
         break;
       case 'breath':
@@ -484,11 +502,6 @@ export class BattleSim {
       case 'chain':
         this.chain(target, attack.jumps ?? 0, power, attack.element, unit, { x: unit.x + 0.35, row: unit.row });
         break;
-      case 'strike': {
-        this.events.emit('strike', { x: target.x, row: target.row, element: attack.element });
-        this.hitEnemy(target, power * executeMultiplier(target, attack.execute ?? 0), attack.element, unit, status);
-        break;
-      }
     }
   }
 
@@ -496,7 +509,7 @@ export class BattleSim {
     const startX = unit.x + 0.35;
     const distance = Math.hypot(target.x - startX, target.row - unit.row);
     this.addProjectile({
-      element: attack.element, hostile: false, arc: attack.arc ?? false,
+      element: attack.element, hostile: false, arc: attack.arc ?? false, blade: attack.kind === 'strike',
       startX, startRow: unit.row, targetX: target.x, targetRow: target.row, targetId: target.id,
       duration: Math.max(0.12, distance / (attack.projectileSpeed ?? 8)),
       power, splash: attack.splash ?? 0, execute: attack.execute ?? 0, status: attack.status ?? [],
@@ -525,7 +538,8 @@ export class BattleSim {
     const owner = this.projectileOwners.get(p.id);
     this.projectiles.delete(p.id);
     this.projectileOwners.delete(p.id);
-    this.events.emit('impact', { x: p.x, row: p.row, radius: p.splash, element: p.element });
+    if (p.blade) this.events.emit('strike', { x: p.x, row: p.row, element: p.element });
+    else this.events.emit('impact', { x: p.x, row: p.row, radius: p.splash, element: p.element });
 
     if (p.hostile) {
       const unit = this.units.get(p.targetId);
@@ -587,7 +601,7 @@ export class BattleSim {
   }
 
   private push(enemy: Enemy, tiles: number): void {
-    if (enemy.dead) return;
+    if (enemy.dead || mutationOf(enemy).unmoved) return;
     enemy.x = Math.min(SPAWN_X, enemy.x + tiles * (1 - enemy.def.weight));
     enemy.windup = 0;
   }
@@ -597,6 +611,12 @@ export class BattleSim {
     enemy: Enemy, power: number, element: ElementId, source: Unit | null, status: StatusApplication[] = [], reactive = true,
   ): void {
     if (enemy.dead) return;
+    // Only minion attacks can be slipped: spells and reactions always connect, and a shield leaves no need to dodge.
+    const { dodgeEvery } = mutationOf(enemy);
+    if (dodgeEvery && source && reactive && !enemy.ward && ++enemy.aimedAt % dodgeEvery === 0) {
+      this.events.emit('dodged', { enemy });
+      return;
+    }
     const affinity = this.affinityTo(enemy, element);
     const sunder = enemy.statuses.get('sunder')?.power ?? 0;
     let amount = power * affinity * (1 - enemy.armor) * (1 + sunder);
@@ -646,7 +666,7 @@ export class BattleSim {
   }
 
   private afflict(enemy: Enemy, s: StatusApplication): void {
-    if (enemy.dead) return;
+    if (enemy.dead || mutationOf(enemy).blocks?.includes(s.id)) return;
     const hardControl = s.id === 'freeze' || s.id === 'stun';
     if (hardControl && (enemy.controlImmunity > 0 || enemy.ward)) return;
     const isControl = hardControl || s.id === 'root';
@@ -670,6 +690,7 @@ export class BattleSim {
       return;
     }
     if (enemy.hp <= 0) {
+      if (this.revive(enemy)) return;
       if (tone === 'weak') this.stats.counterKills++;
       this.killEnemy(enemy);
       return;
@@ -681,13 +702,30 @@ export class BattleSim {
     }
   }
 
+  private revive(enemy: Enemy): boolean {
+    const { revive } = mutationOf(enemy);
+    if (!revive || enemy.revived) return false;
+    enemy.revived = true;
+    enemy.hp = Math.round(enemy.maxHp * revive);
+    enemy.statuses.clear();
+    enemy.mark = null;
+    enemy.windup = 0;
+    this.events.emit('revived', { enemy });
+    return true;
+  }
+
   private killEnemy(enemy: Enemy): void {
     enemy.dead = true;
     this.enemies.delete(enemy.id);
     this.stats.kills++;
     this.events.emit('enemyDied', { enemy });
     const { bounty, split, spores } = enemy.def;
-    if (bounty) this.gainMana(bounty, enemy.x, enemy.row);
+    if (bounty) this.gainMana(bounty * (enemy.mutation ? MUTANT_BOUNTY : 1), enemy.x, enemy.row);
+    const { blast } = mutationOf(enemy);
+    if (blast) {
+      this.events.emit('impact', { x: enemy.x, row: enemy.row, radius: blast.radius, element: enemy.element ?? 'fire' });
+      this.eachUnitWithin(enemy.x, enemy.row, blast.radius, (unit) => this.hitUnit(unit, blast.damage, enemy));
+    }
     if (split) {
       for (let i = 0; i < split.count; i++) {
         const x = Math.min(SPAWN_X, enemy.x + (i - (split.count - 1) / 2) * 0.5);
@@ -751,8 +789,18 @@ export class BattleSim {
     if (enemy.statuses.has('root')) return;
     enemy.moving = true;
     const chill = enemy.statuses.get('chill')?.power ?? 0;
-    enemy.x -= def.speed * (perk?.speed ?? 1) * haste * (enemy.charging ? (def.charge ?? 1) : 1) * (1 - chill) * dt;
+    const pace = (perk?.speed ?? 1) * (mutationOf(enemy).speed ?? 1) * (this.rallyFor(enemy)?.speed ?? 1);
+    enemy.x -= def.speed * pace * haste * (enemy.charging ? (def.charge ?? 1) : 1) * (1 - chill) * dt;
     if (enemy.x <= -0.15) this.breach(enemy);
+  }
+
+  /** The boost from a commander close by, if any. Commanders do not lead themselves. */
+  private rallyFor(enemy: Enemy): MutationDef['rally'] {
+    for (const other of this.enemies.values()) {
+      const { rally } = mutationOf(other);
+      if (rally && other !== enemy && !other.dead && Math.hypot(other.x - enemy.x, other.row - enemy.row) <= rally.radius) return rally;
+    }
+    return undefined;
   }
 
   private stepEnemyPowers(enemy: Enemy, dt: number): void {
@@ -821,12 +869,12 @@ export class BattleSim {
     enemy.hits++;
     const perk = infusionOf(enemy);
     const status = [def.onHit, perk?.onHit].filter((s) => s !== undefined).filter((s) => enemy.hits % s.everyNth === 0);
-    const damage = def.damage * (perk?.damage ?? 1);
+    const damage = def.damage * (perk?.damage ?? 1) * (this.rallyFor(enemy)?.damage ?? 1);
     if (def.range > 1.5) {
       const element: ElementId = enemy.element ?? 'shadow';
       const startX = enemy.x - 0.3;
       this.addProjectile({
-        element, hostile: true, arc: false, startX, startRow: enemy.row, targetX: unit.x, targetRow: unit.row, targetId: unit.id,
+        element, hostile: true, arc: false, blade: false, startX, startRow: enemy.row, targetX: unit.x, targetRow: unit.row, targetId: unit.id,
         duration: Math.max(0.15, Math.abs(startX - unit.x) / 5), power: damage, splash: 0, execute: 0, status,
       }, enemy);
       return;
@@ -853,6 +901,12 @@ export class BattleSim {
     this.events.emit('unitHit', {
       unit, amount, tone: !attacker ? 'dot' : edge === 'counter' ? 'weak' : edge === 'neutral' ? 'normal' : 'resist',
     });
+    const leech = attacker && !attacker.dead ? mutationOf(attacker).leech : undefined;
+    if (attacker && leech && attacker.hp < attacker.maxHp) {
+      const healed = Math.min(attacker.maxHp * leech, attacker.maxHp - attacker.hp);
+      attacker.hp += healed;
+      this.events.emit('enemyHeal', { enemy: attacker, amount: healed });
+    }
     if (attacker && !attacker.dead && unit.def.thorns) {
       this.hitEnemy(attacker, amount * unit.def.thorns, unit.def.element, unit, [], false);
     }
@@ -940,6 +994,9 @@ export class BattleSim {
 
 /** The perk an infused enemy carries. A natural element grants none. */
 const infusionOf = (enemy: Enemy): InfusionDef | null => (enemy.infused && enemy.element ? INFUSIONS[enemy.element] : null);
+
+const UNCHANGED: Partial<MutationDef> = {};
+const mutationOf = (enemy: Enemy): Partial<MutationDef> => (enemy.mutation ? MUTATIONS[enemy.mutation] : UNCHANGED);
 
 function executeMultiplier(enemy: Enemy, execute: number): number {
   return enemy.hp / enemy.maxHp < EXECUTE_THRESHOLD ? 1 + execute : 1;

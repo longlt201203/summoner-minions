@@ -1,6 +1,6 @@
 import type { Speaker } from './dialogues';
 import type {
-  BiomeId, ElementId, EnemyId, MinionId, MissionKind, ReactionId, RoleId, SpellId, TalentId, TargetPriority, TraitId,
+  BiomeId, ElementId, EnemyId, MinionId, MissionKind, MutationId, ReactionId, RoleId, SpellId, TalentId, TargetPriority, TraitId,
 } from '../core/types';
 
 /** All player-facing game content, in Vietnamese. UI chrome lives in `ui.ts`. */
@@ -20,6 +20,17 @@ export const INFUSION_TEXT: Record<ElementId, string> = {
   storm: 'Di chuyển nhanh hơn 30%.',
   light: 'Giảm thêm 20% sát thương phải nhận.',
   shadow: 'Gây thêm 30% sát thương.',
+};
+
+/** The numbers must match `MUTATIONS` in `data/mutations.ts`. */
+export const MUTATION_TEXT: Record<MutationId, { name: string; effect: string }> = {
+  swift: { name: 'Thần Tốc', effect: 'Di chuyển nhanh hơn 50% và không bị làm chậm. Hãy chặn nó bằng linh thú đỡ đòn.' },
+  steadfast: { name: 'Bất Khuất', effect: 'Không thể bị đóng băng, choáng, trói chân hay đẩy lùi. Hãy dồn sát thương vào nó.' },
+  vampiric: { name: 'Hút Máu', effect: 'Mỗi đòn trúng linh thú hồi lại 10% máu. Hãy hạ nó từ xa.' },
+  volatile: { name: 'Bộc Phá', effect: 'Khi gục ngã sẽ phát nổ, làm bị thương linh thú xung quanh. Đừng để nó đến gần.' },
+  evasive: { name: 'Ảo Ảnh', effect: 'Né mỗi đòn thứ ba của linh thú, trừ khi đang có khiên. Phép thuật luôn trúng.' },
+  commander: { name: 'Hiệu Triệu', effect: 'Quái vật đứng gần nhanh hơn 25% và đánh đau hơn 30%. Hãy hạ nó trước.' },
+  undying: { name: 'Bất Tử', effect: 'Gục ngã lần đầu sẽ đứng dậy với nửa máu.' },
 };
 
 export const MISSION_TEXT: Record<MissionKind, (count: number) => string> = {
@@ -105,7 +116,7 @@ export const MINION_TEXT: Record<MinionId, { name: string; title: string; abilit
   },
   umbra: {
     name: 'Ảnh Long', title: 'Thợ săn bóng tối',
-    ability: 'Tấn công bất kỳ kẻ địch nào trên chiến trường. Gây gấp đôi sát thương lên mục tiêu dưới 35% máu.',
+    ability: 'Phóng lưỡi hái bóng tối đuổi theo bất kỳ kẻ địch nào trên chiến trường. Gây gấp đôi sát thương lên mục tiêu dưới 35% máu.',
     lore: 'Sống trong cái bóng của tháp chuông. Chỉ Mun nhìn thấy khi nào nó ở nhà.',
   },
   aurum: {

@@ -2,7 +2,7 @@
 
 2D anime-fantasy lane defense for the browser: a young witch, Nguyệt An, and her cat Mun summon creatures
 onto a 5x9 grid to protect their valley's barrier. 24 campaign levels in two acts, optional missions, elemental
-enemies, an endless mode, permanent Tower upgrades, a codex with a story journal, and a friendship/talk screen.
+enemies, random mutants, an endless mode, permanent Tower upgrades, a codex with a story journal, and a friendship/talk screen.
 
 Stack: TypeScript, Vite, Phaser 4 (battle and living backdrops), Preact + Signals (all UI), Zod (saves), mitt,
 Tone.js, ZzFX, unplugin-icons with game-icons.

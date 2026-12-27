@@ -1,5 +1,5 @@
 import type {
-  AttackDef, ElementId, EnemyDef, EnemyId, MinionDef, MinionId, ReactionId, SpellId, StatusApplication, StatusId, TargetPriority,
+  AttackDef, ElementId, EnemyDef, EnemyId, MinionDef, MinionId, MutationId, ReactionId, SpellId, StatusApplication, StatusId, TargetPriority,
 } from '../core/types';
 
 export interface StatusState {
@@ -53,6 +53,10 @@ export interface Enemy {
   /** Elemental shield; absorbs everything until it breaks. */
   ward: { element: ElementId; hp: number; max: number } | null;
   armor: number;
+  mutation: MutationId | null;
+  /** Minion attacks aimed at it so far; counts toward the next dodge. */
+  aimedAt: number;
+  revived: boolean;
   mark: { element: ElementId; time: number } | null;
   reactionCooldown: number;
   /** Seconds until its own element can take part in a reaction again. */
@@ -74,6 +78,8 @@ export interface Projectile {
   element: ElementId;
   hostile: boolean;
   arc: boolean;
+  /** A homing shadow blade: it slashes on arrival instead of bursting. */
+  blade: boolean;
   startX: number;
   startRow: number;
   x: number;
@@ -104,6 +110,8 @@ export type SimEvents = {
   enemyHeal: { enemy: Enemy; amount: number };
   enemyDied: { enemy: Enemy };
   enraged: { enemy: Enemy };
+  dodged: { enemy: Enemy };
+  revived: { enemy: Enemy };
   wardRaised: { enemy: Enemy };
   wardBroken: { enemy: Enemy; element: ElementId };
   attuned: { enemy: Enemy; element: ElementId };

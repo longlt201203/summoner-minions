@@ -16,6 +16,9 @@ export const MAX_MANA = 999;
 /** Just past the right edge of the stage. */
 export const SPAWN_X = COLS + 1.2;
 
+/** 0xrrggbb as a CSS color. */
+export const hexCss = (color: number): string => `#${color.toString(16).padStart(6, '0')}`;
+
 /** Grid x (in tiles, fractional) to stage x. */
 export const toStageX = (x: number): number => BOARD_X + x * TILE_W;
 /** Row index to the stage y of the ground line inside that row. */

@@ -3,10 +3,11 @@ import {
   BOARD_X, BOARD_Y, COLS, RENDER_SCALE, ROWS, STAGE_H, STAGE_W, TILE_H, TILE_W,
 } from '../core/constants';
 import { createRng, type Rng } from '../core/rng';
-import type { BiomeId, ElementId } from '../core/types';
+import type { BiomeId, ElementId, MutationId } from '../core/types';
 import { ELEMENT_ORDER, ELEMENTS } from '../data/elements';
+import { MUTATION_ORDER, MUTATIONS } from '../data/mutations';
 import { sceneryKey, type SceneryId } from '../data/scenery';
-import { ELEMENT_ICON, iconSvg } from '../ui/icons';
+import { ELEMENT_ICON, iconSvg, MUTATION_ICON, type IconName } from '../ui/icons';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -184,6 +185,7 @@ export function paintBattlefield(scene: Phaser.Scene, biome: BiomeId, scenery: S
 }
 
 export const elementBadgeKey = (element: ElementId): string => `fx/element/${element}`;
+export const mutationBadgeKey = (mutation: MutationId): string => `fx/mutation/${mutation}`;
 
 /** Small white textures that effects tint at runtime. */
 export function paintEffects(scene: Phaser.Scene): void {
@@ -254,10 +256,20 @@ export function paintEffects(scene: Phaser.Scene): void {
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, c * 2, c * 2);
   });
-  // Element badges keep their own colors: a dark coin, a colored rim and the interface's glyph.
-  for (const id of ELEMENT_ORDER) {
-    make(elementBadgeKey(id), 64, (ctx, c) => {
-      const { css } = ELEMENTS[id];
+  // A scythe blade whose cutting edge leads along +x.
+  make('fx/blade', 96, (ctx, c) => {
+    const edge = new Path2D();
+    edge.moveTo(c * 0.55, 4);
+    edge.quadraticCurveTo(c * 2.35, c, c * 0.55, c * 2 - 4);
+    edge.quadraticCurveTo(c * 1.45, c, c * 0.55, 4);
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowColor = '#ffffff';
+    ctx.shadowBlur = 10;
+    ctx.fill(edge);
+  });
+  // Badges keep their own colors: a dark coin, a colored rim and the interface's glyph.
+  const badge = (key: string, css: string, icon: IconName) =>
+    make(key, 64, (ctx, c) => {
       ctx.fillStyle = '#0d0f2e';
       ctx.strokeStyle = css;
       ctx.lineWidth = 5;
@@ -266,7 +278,7 @@ export function paintEffects(scene: Phaser.Scene): void {
       ctx.fill();
       ctx.stroke();
       // game-icons draws every glyph as one path in a 512-unit box.
-      const glyph = /\sd="([^"]+)"/.exec(iconSvg(ELEMENT_ICON[id]))?.[1];
+      const glyph = /\sd="([^"]+)"/.exec(iconSvg(icon))?.[1];
       if (!glyph) return;
       const size = c * 1.2;
       ctx.translate(c - size / 2, c - size / 2);
@@ -274,7 +286,8 @@ export function paintEffects(scene: Phaser.Scene): void {
       ctx.fillStyle = css;
       ctx.fill(new Path2D(glyph));
     });
-  }
+  for (const id of ELEMENT_ORDER) badge(elementBadgeKey(id), ELEMENTS[id].css, ELEMENT_ICON[id]);
+  for (const id of MUTATION_ORDER) badge(mutationBadgeKey(id), hexCss(MUTATIONS[id].color), MUTATION_ICON[id]);
   make('fx/circle', 256, (ctx, c) => {
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 4;

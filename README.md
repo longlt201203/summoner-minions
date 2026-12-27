@@ -64,6 +64,13 @@ events, and writes the HUD signals that Preact reads.
   `ward`, the frost infusion, `bestow` (shields allies) and `attune` (a boss that cycles elements).
 - **Innate reactions:** an enemy's own element also counts as a mark, on a cooldown.
 
+### Mutations
+
+`src/data/mutations.ts`: each campaign level turns a few random, non-boss enemies into mutants with one extra power.
+`mutantCount` grows with the level's place in the story and `from` decides when a power first appears. The picks come from
+the battle's seed, never fall in the first wave, and are shown in the next-wave preview. A new power needs a `MutationDef`,
+text in `MUTATION_TEXT` and a glyph in `MUTATION_ICON`.
+
 ### Adding content
 
 - **Minion:** add its id to `MinionId`, a config in `data/minions.ts`, text in `i18n/content.ts`, and set

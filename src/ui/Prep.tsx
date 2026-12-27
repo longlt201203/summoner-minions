@@ -3,9 +3,10 @@ import { playSfx } from '../audio/sfx';
 import { MAX_LOADOUT } from '../core/constants';
 import type { ElementId, Foe, MinionId } from '../core/types';
 import { counterOf } from '../data/elements';
-import { foeKey, foesIn, getLevel } from '../data/levels';
+import { foeKey, foesIn, getLevel, LEVELS } from '../data/levels';
 import { MISSION_REWARD, missionKey } from '../data/missions';
 import { MINIONS, MINION_ORDER } from '../data/minions';
+import { mutantCount } from '../data/mutations';
 import { startBattle } from '../game';
 import { ELEMENT_TEXT, ENEMY_TEXT, LEVEL_TEXT, MINION_TEXT, ROLE_TEXT, SPELL_TEXT } from '../i18n/content';
 import { T } from '../i18n/ui';
@@ -52,6 +53,7 @@ export function Prep({ levelId }: { levelId: string }) {
           <p class="blurb">{text.blurb}</p>
           {!level.endless && <Stars count={save.value.stars[level.id] ?? 0} />}
           <p class="fact"><Icon name="hourglass" />{level.endless ? T.endlessWaves : T.waves(level.waves.length)}</p>
+          <p class="fact"><Icon name="skull" />{level.endless ? T.mutantsEndless : T.mutants(mutantCount(LEVELS.indexOf(level)))}</p>
           {foes.length > 0 && (
             <>
               <h2>{T.enemiesHere}</h2>

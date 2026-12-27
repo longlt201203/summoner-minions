@@ -1,17 +1,19 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { playSfx, type SoundName } from '../audio/sfx';
-import type { ElementId, EnemyId, Foe, MinionId, MissionDef, SpellId } from '../core/types';
+import { hexCss } from '../core/constants';
+import type { ElementId, EnemyId, Foe, MinionId, MissionDef, MutationId, SpellId } from '../core/types';
 import { ELEMENTS } from '../data/elements';
 import { ENEMIES } from '../data/enemies';
 import { MINIONS } from '../data/minions';
+import { MUTATIONS } from '../data/mutations';
 import { sceneryUrl, type SceneryId } from '../data/scenery';
 import { spriteDef } from '../data/sprites';
-import { ELEMENT_TEXT, MISSION_TEXT, SPEAKER_TEXT } from '../i18n/content';
+import { ELEMENT_TEXT, MISSION_TEXT, MUTATION_TEXT, SPEAKER_TEXT } from '../i18n/content';
 import type { Speaker } from '../i18n/dialogues';
 import { T } from '../i18n/ui';
 import { save } from '../state/store';
-import { ELEMENT_ICON, Icon, SPELL_ICON, type IconName } from './icons';
+import { ELEMENT_ICON, Icon, MUTATION_ICON, SPELL_ICON, type IconName } from './icons';
 
 export function Button({
   children, onClick, icon, art, kind = 'plain', disabled, sound = 'tap', class: className = '', title,
@@ -99,6 +101,14 @@ export const ElementTag = ({ id, compact }: { id: ElementId; compact?: boolean }
   <span class="element" style={{ '--element': ELEMENTS[id].css }}>
     <Icon name={ELEMENT_ICON[id]} label={compact ? ELEMENT_TEXT[id] : undefined} />
     {!compact && ELEMENT_TEXT[id]}
+  </span>
+);
+
+/** Round glyph of an enemy mutation, optionally with how many carry it. */
+export const MutationChip = ({ id, count = 1 }: { id: MutationId; count?: number }) => (
+  <span class="mutation" style={{ '--mutation': hexCss(MUTATIONS[id].color) }}>
+    <Icon name={MUTATION_ICON[id]} label={MUTATION_TEXT[id].name} />
+    {count > 1 && <b>×{count}</b>}
   </span>
 );
 

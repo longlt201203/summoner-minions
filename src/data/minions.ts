@@ -88,7 +88,7 @@ export const MINIONS: Record<MinionId, MinionDef> = {
   umbra: {
     id: 'umbra', role: 'assassin', element: 'shadow', traits: ['dragon'],
     cost: 250, cooldown: 14, hp: 210, armor: 0,
-    attack: { kind: 'strike', element: 'shadow', power: 110, interval: 2.8, windup: 0.4, range: 9, lanes: 'any', hitsAir: true, execute: 1 },
+    attack: { kind: 'strike', element: 'shadow', power: 110, interval: 2.8, windup: 0.4, range: 9, lanes: 'any', hitsAir: true, projectileSpeed: 10, execute: 1 },
     visual: { sprite: 'dragon_umbra', scale: 1.3, hover: 40 },
   },
   aurum: {

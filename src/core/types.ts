@@ -19,6 +19,9 @@ export type SpellId = 'meteor' | 'blessing' | 'blizzard';
 
 export type TalentId = 'startMana' | 'manaRegen' | 'barrier' | 'spellPower' | 'affinity';
 
+/** Special powers carried by a few random enemies. */
+export type MutationId = 'swift' | 'steadfast' | 'vampiric' | 'volatile' | 'evasive' | 'commander' | 'undying';
+
 export type StatusId = 'burn' | 'poison' | 'chill' | 'freeze' | 'stun' | 'root' | 'sunder' | 'weaken';
 
 export type ReactionId =

@@ -1,5 +1,5 @@
 import { computed, effect, signal } from '@preact/signals';
-import type { ElementId, EnemyId, Foe, MinionId, MissionDef, SpellId, TalentId, TargetPriority, TraitId } from '../core/types';
+import type { ElementId, EnemyId, Foe, MinionId, MissionDef, MutationId, SpellId, TalentId, TargetPriority, TraitId } from '../core/types';
 import { MAX_LOADOUT } from '../core/constants';
 import {
   freshSave, isAllUnlocked, loadSave, talentLevels, unlockAll, unlockedMinions, unlockedSpells, writeSave, type SaveData, type Settings,
@@ -98,6 +98,7 @@ export interface EnemyPanel {
   enemy: EnemyId;
   element: ElementId | null;
   infused: boolean;
+  mutation: MutationId | null;
   hp: number;
   maxHp: number;
   ward: ElementId | null;
@@ -156,6 +157,8 @@ export const hud = {
   enemy: signal<EnemyPanel | null>(null),
   /** What the next wave brings; empty after the last one. */
   nextFoes: signal<Foe[]>([]),
+  /** How many of them carry each mutation. */
+  nextMutants: signal<{ id: MutationId; count: number }[]>([]),
   /** Snapshot taken when the battle is paused. */
   missions: signal<MissionStatus[]>([]),
   summonCount: signal(0),
@@ -192,6 +195,7 @@ export function resetHud(): void {
   hud.unit.value = null;
   hud.enemy.value = null;
   hud.nextFoes.value = [];
+  hud.nextMutants.value = [];
   hud.missions.value = [];
   hud.result.value = null;
   hud.paused.value = false;
